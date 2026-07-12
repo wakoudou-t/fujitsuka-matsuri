@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#c8442a">
+<title>藤塚祭り スタンプラリー</title>
+<style>
+  /* ===== 全体設定 ===== */
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --main: #c8442a;        /* 祭りの朱色 */
+    --main-dark: #a3341f;
+    --accent: #e8a33d;      /* 提灯の黄 */
+    --bg: #fff7ee;
+    --card: #ffffff;
+    --ink: #3a2a20;
+    --muted: #9a8778;
+    --done: #2f9e6f;        /* 取得済みの緑 */
+    --shadow: 0 4px 14px rgba(0,0,0,.08);
+  }
+  html,body{ height:100%; }
+  body{
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Meiryo", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(232,163,61,.18), transparent 40%),
+      radial-gradient(circle at 88% 4%, rgba(200,68,42,.14), transparent 42%);
+    min-height: 100%;
+    padding-bottom: 40px;
+  }
+  .wrap{ max-width: 560px; margin: 0 auto; padding: 0 16px; }
+
+  /* ===== ヘッダー ===== */
+  header{
+    background: linear-gradient(135deg, var(--main), var(--main-dark));
+    color:#fff;
+    padding: 22px 16px 26px;
+    text-align:center;
+    border-bottom: 4px dashed rgba(255,255,255,.35);
+    position: relative;
+    overflow: hidden;
+  }
+  header::before{
+    content:"";
+    position:absolute; inset:0;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 26px, rgba(255,255,255,.05) 26px 52px);
+    pointer-events:none;
+  }
+  header h1{ font-size: 1.5rem; letter-spacing:.04em; position:relative; }
+  header p{ font-size:.85rem; margin-top:6px; opacity:.92; position:relative; }
+  .lantern{ font-size:1.4rem; }
+
+  /* ===== 進捗バー ===== */
+  .progress-box{
+    background: var(--card);
+    margin: -18px auto 0;
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 16px 18px;
+    position: relative;
+    z-index: 2;
+  }
+  .progress-label{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+  .progress-label .count{ font-weight:700; color:var(--main); }
+  .progress-label .count b{ font-size:1.5rem; }
+  .bar{ height:14px; background:#f0e6da; border-radius:99px; overflow:hidden; }
+  .bar > span{ display:block; height:100%; width:0; border-radius:99px;
+    background:linear-gradient(90deg,var(--accent),var(--main)); transition:width .6s cubic-bezier(.2,.8,.2,1); }
+
+  /* ===== コンプリート表示 ===== */
+  .complete-banner{
+    display:none;
+    margin-top:16px;
+    background: linear-gradient(135deg,#fff4d6,#ffe9c2);
+    border:2px solid var(--accent);
+    border-radius:16px;
+    padding:18px;
+    text-align:center;
+    box-shadow: var(--shadow);
+    animation: pop .5s ease;
+  }
+  .complete-banner.show{ display:block; }
+  .complete-banner h2{ color:var(--main-dark); font-size:1.25rem; margin-bottom:6px; }
+  .complete-banner p{ font-size:.9rem; color:var(--ink); margin-bottom:12px; }
+  .complete-banner img{ width:100%; max-width:320px; border-radius:12px; box-shadow:var(--shadow); }
+  .save-hint{ font-size:.78rem; color:var(--muted); margin-top:10px; }
+
+  /* ===== スタンプ一覧 ===== */
+  h2.section{ font-size:1.05rem; margin:26px 4px 12px; display:flex; align-items:center; gap:8px; }
+  .grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+  .card{
+    background:var(--card);
+    border-radius:16px;
+    padding:16px 12px;
+    text-align:center;
+    box-shadow:var(--shadow);
+    border:2px solid transparent;
+    position:relative;
+    transition: transform .15s ease, border-color .2s ease;
+  }
+  .card.done{ border-color:var(--done); }
+  .card .icon{
+    font-size:2.4rem; line-height:1;
+    display:inline-flex; align-items:center; justify-content:center;
+    width:70px; height:70px; border-radius:50%;
+    background:#f6efe6; margin-bottom:8px;
+    position:relative;
+  }
+  .card.done .icon{ background:#e5f5ee; }
+  .icon img.charimg{ width:62px; height:62px; display:block; }
+  .charimg.locked{ filter:brightness(0); opacity:.18; }
+  .modal .big-icon img{ width:130px; height:130px; }
+  .card .name{ font-weight:700; font-size:.95rem; }
+  .card .status{
+    display:inline-block; margin-top:8px; font-size:.75rem; font-weight:700;
+    padding:3px 10px; border-radius:99px;
+  }
+  .card .status.yet{ background:#f0e6da; color:var(--muted); }
+  .card .status.got{ background:var(--done); color:#fff; }
+  /* 取得済みスタンプの朱印風マーク */
+  .stamp-seal{
+    display:none;
+    position:absolute; top:-6px; right:-6px;
+    width:44px; height:44px; border-radius:50%;
+    border:3px solid var(--main); color:var(--main);
+    font-size:.62rem; font-weight:800; line-height:1;
+    align-items:center; justify-content:center; text-align:center;
+    background:rgba(255,255,255,.85);
+    transform: rotate(-14deg);
+  }
+  .card.done .stamp-seal{ display:flex; }
+
+  /* ===== フッター操作 ===== */
+  .foot{ margin-top:26px; text-align:center; }
+  .foot p{ font-size:.78rem; color:var(--muted); margin-bottom:10px; line-height:1.6; }
+  .btn-reset{
+    background:none; border:1px solid #ddcdbd; color:var(--muted);
+    font-size:.8rem; padding:8px 16px; border-radius:99px; cursor:pointer;
+  }
+  .btn-reset:active{ background:#f0e6da; }
+
+  /* ===== 取得ポップアップ ===== */
+  .modal-bg{
+    display:none;
+    position:fixed; inset:0; background:rgba(40,25,15,.55);
+    z-index:50; align-items:center; justify-content:center; padding:24px;
+    animation: fade .25s ease;
+  }
+  .modal-bg.show{ display:flex; }
+  .modal{
+    background:var(--card); border-radius:20px; padding:28px 22px;
+    text-align:center; max-width:340px; width:100%;
+    box-shadow:0 12px 40px rgba(0,0,0,.25);
+    animation: pop .45s cubic-bezier(.2,1.2,.4,1);
+  }
+  .modal .big-icon{ font-size:3.6rem; }
+  .modal h3{ color:var(--main); font-size:1.25rem; margin:10px 0 4px; }
+  .modal p{ font-size:.9rem; color:var(--ink); }
+  .modal .sub{ font-size:.82rem; color:var(--muted); margin-top:8px; }
+  .modal button{
+    margin-top:18px; background:var(--main); color:#fff; border:none;
+    font-size:1rem; font-weight:700; padding:12px 30px; border-radius:99px; cursor:pointer;
+    box-shadow:0 4px 12px rgba(200,68,42,.35);
+  }
+  .modal button:active{ background:var(--main-dark); }
+  .modal.already h3{ color:var(--accent-dark, #b07a1e); }
+  .confetti{ font-size:1.6rem; letter-spacing:4px; margin-bottom:2px; }
+
+  @keyframes pop{ from{ transform:scale(.8); opacity:0 } to{ transform:scale(1); opacity:1 } }
+  @keyframes fade{ from{ opacity:0 } to{ opacity:1 } }
+
+  @media (min-width:480px){
+    header h1{ font-size:1.7rem; }
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="lantern">🏮 🎆 🏮</div>
+    <h1>藤塚祭り スタンプラリー</h1>
+    <p>会場のQRコードを読み取ってスタンプを集めよう！</p>
+  </header>
+
+  <div class="wrap">
+
+    <!-- 進捗 -->
+    <div class="progress-box">
+      <div class="progress-label">
+        <span>あつめたスタンプ</span>
+        <span class="count"><b id="count">0</b> / <span id="total">5</span></span>
+      </div>
+      <div class="bar"><span id="bar-fill"></span></div>
+
+      <!-- コンプリート -->
+      <div class="complete-banner" id="complete">
+        <div class="confetti">🎉 ✨ 🎉</div>
+        <h2>コンプリート おめでとう！</h2>
+        <p>ぜんぶのスタンプを集めました！<br>この画面を係の人に見せてね。</p>
+        <img id="reward-img" alt="記念画像" src="">
+        <div class="save-hint">📸 記念にスクリーンショットを撮ろう！</div>
+      </div>
+    </div>
+
+    <!-- スタンプ一覧 -->
+    <h2 class="section">🎪 スタンプ一覧</h2>
+    <div class="grid" id="grid"></div>
+
+    <!-- フッター -->
+    <div class="foot">
+      <p id="foot-msg"></p>
+      <button class="btn-reset" id="reset">スタンプをリセットする</button>
+    </div>
+  </div>
+
+  <!-- 取得ポップアップ -->
+  <div class="modal-bg" id="modal-bg">
+    <div class="modal" id="modal">
+      <div class="confetti" id="m-confetti">🎊 ✨ 🎊</div>
+      <div class="big-icon" id="m-icon">🛁</div>
+      <h3 id="m-title">スタンプ ゲット！</h3>
+      <p id="m-text"></p>
+      <p class="sub" id="m-sub"></p>
+      <button id="m-close">とじる</button>
+    </div>
+  </div>
+
+<script>
+/* ============================================================
+   ▼▼▼ ここだけ編集すればOK！スポットの設定 ▼▼▼
+   ・key   … QRコードのURLに入れる合言葉（?spot=A など）。半角英数字。
+   ・name  … 画面に表示されるスポット名
+   ・icon  … 表示する絵文字（お好みで）
+   スポットを増やす/減らすときは、この { } のブロックを足し引きするだけ。
+   ============================================================ */
+const SPOTS = [
+  { key: "A", name: "藤塚神社",       icon: "⛩️", chara: "ふじのかみ" },
+  { key: "B", name: "おせんべい屋さん", icon: "🐘", chara: "おとと" },
+  { key: "C", name: "西山商店",       icon: "🐟", chara: "カツオジさん" },
+  { key: "D", name: "宮崎書店",       icon: "🦉", chara: "フクロウ店長" },
+  { key: "E", name: "？？？",         icon: "🎆", chara: null },
+];
+
+/* コンプリート時の記念画像。
+   ・お好きな画像URLに差し替えられます（例: "reward.png"）。
+   ・下は画像が無くても表示できるように埋め込んだダミー画像です。 */
+const REWARD_IMAGE = "data:image/svg+xml;utf8," + encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='400' height='260'>
+  <defs>
+    <linearGradient id='g' x1='0' y1='0' x2='0' y2='1'>
+      <stop offset='0' stop-color='%23ffd97a'/><stop offset='1' stop-color='%23e8933d'/>
+    </linearGradient>
+  </defs>
+  <rect width='400' height='260' rx='18' fill='url(%23g)'/>
+  <text x='200' y='70' font-size='54' text-anchor='middle'>🏮🎆🏮</text>
+  <text x='200' y='140' font-size='30' font-family='sans-serif' font-weight='bold' fill='%23a3341f' text-anchor='middle'>藤塚祭り</text>
+  <text x='200' y='178' font-size='20' font-family='sans-serif' font-weight='bold' fill='%233a2a20' text-anchor='middle'>スタンプラリー制覇！</text>
+  <text x='200' y='220' font-size='15' font-family='sans-serif' fill='%233a2a20' text-anchor='middle'>ご参加ありがとうございました</text>
+</svg>`);
+
+/* キャラクター画像（SVGデータ）。ビルド時に自動で埋め込まれます */
+const CHAR_SVGS = {"A":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 800\"> <defs> <g id=\"sparkle\"> <path d=\"M 0 -16 Q 3 -3 16 0 Q 3 3 0 16 Q -3 3 -16 0 Q -3 -3 0 -16 Z\" fill=\"#f5c542\"/> </g> </defs> <use href=\"#sparkle\" transform=\"translate(140,170) scale(1.1)\"/> <use href=\"#sparkle\" transform=\"translate(710,120) scale(0.9)\"/> <use href=\"#sparkle\" transform=\"translate(110,470) scale(0.8)\"/> <use href=\"#sparkle\" transform=\"translate(690,450) scale(1.0)\"/> <use href=\"#sparkle\" transform=\"translate(620,650) scale(0.7)\"/> <g stroke=\"#5a3a28\" stroke-width=\"8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"> <path d=\"M 320 520 Q 225 480 168 320 L 218 293 Q 272 435 355 470 Z\" fill=\"#ffffff\"/> <path d=\"M 235 415 Q 195 455 218 495 Q 272 495 298 452 Z\" fill=\"#ffffff\"/> <circle cx=\"185\" cy=\"288\" r=\"32\" fill=\"#ffe3cc\"/> <path d=\"M 480 520 Q 575 480 632 320 L 582 293 Q 528 435 445 470 Z\" fill=\"#ffffff\"/> <path d=\"M 565 415 Q 605 455 582 495 Q 528 495 502 452 Z\" fill=\"#ffffff\"/> <circle cx=\"615\" cy=\"288\" r=\"32\" fill=\"#ffe3cc\"/> <g stroke-width=\"6\"> <path d=\"M 622 272 Q 660 200 638 128\" fill=\"none\" stroke=\"#8a9a3a\"/> <g fill=\"#f0c04f\" stroke=\"#c8912b\"> <ellipse cx=\"634\" cy=\"140\" rx=\"13\" ry=\"20\" transform=\"rotate(-12 634 140)\"/> <ellipse cx=\"657\" cy=\"166\" rx=\"13\" ry=\"20\" transform=\"rotate(18 657 166)\"/> <ellipse cx=\"630\" cy=\"188\" rx=\"13\" ry=\"20\" transform=\"rotate(-20 630 188)\"/> <ellipse cx=\"656\" cy=\"214\" rx=\"13\" ry=\"20\" transform=\"rotate(15 656 214)\"/> <ellipse cx=\"632\" cy=\"236\" rx=\"13\" ry=\"20\" transform=\"rotate(-15 632 236)\"/> </g> </g> <path d=\"M 320 500 Q 400 470 480 500 L 500 600 L 300 600 Z\" fill=\"#ffffff\"/> <path d=\"M 355 495 L 400 570 L 445 495\" fill=\"none\" stroke=\"#7e5fb5\" stroke-width=\"14\"/> <circle cx=\"400\" cy=\"576\" r=\"16\" fill=\"#f5c542\" stroke-width=\"6\"/> <line x1=\"400\" y1=\"576\" x2=\"400\" y2=\"588\" stroke-width=\"4\"/> <path d=\"M 305 590 L 495 590 L 525 700 L 275 700 Z\" fill=\"#d9553f\"/> <rect x=\"300\" y=\"578\" width=\"200\" height=\"26\" rx=\"12\" fill=\"#b8422f\"/> <line x1=\"400\" y1=\"608\" x2=\"400\" y2=\"695\" stroke=\"#b8422f\" stroke-width=\"7\"/> <line x1=\"348\" y1=\"608\" x2=\"330\" y2=\"695\" stroke=\"#b8422f\" stroke-width=\"6\"/> <line x1=\"452\" y1=\"608\" x2=\"470\" y2=\"695\" stroke=\"#b8422f\" stroke-width=\"6\"/> <ellipse cx=\"340\" cy=\"712\" rx=\"38\" ry=\"20\" fill=\"#ffffff\"/> <ellipse cx=\"460\" cy=\"712\" rx=\"38\" ry=\"20\" fill=\"#ffffff\"/> <ellipse cx=\"400\" cy=\"345\" rx=\"182\" ry=\"172\" fill=\"#ffe3cc\"/> <path d=\"M 222 400 Q 205 240 300 180 Q 355 145 400 145 Q 445 145 500 180 Q 595 240 578 400 L 545 420 Q 560 330 540 300 L 505 330 L 475 292 L 440 322 L 400 288 L 360 322 L 325 292 L 295 330 L 260 300 Q 240 330 255 420 Z\" fill=\"#a98fd6\"/> <g> <path d=\"M 400 150 Q 398 115 402 92\" fill=\"none\" stroke=\"#4e8f37\" stroke-width=\"9\"/> <path d=\"M 402 95 Q 350 88 330 45 Q 385 38 404 88 Z\" fill=\"#8ed05e\"/> <path d=\"M 404 95 Q 456 88 476 45 Q 421 38 402 88 Z\" fill=\"#6dbb46\"/> </g> <g stroke-width=\"5\"> <path d=\"M 248 268 Q 220 295 214 355\" fill=\"none\" stroke=\"#7a5fae\"/> <g fill=\"#d8c6f2\" stroke=\"#8a6cc0\"> <ellipse cx=\"236\" cy=\"288\" rx=\"13\" ry=\"16\" transform=\"rotate(25 236 288)\"/> <ellipse cx=\"219\" cy=\"313\" rx=\"13\" ry=\"16\" transform=\"rotate(8 219 313)\"/> <ellipse cx=\"213\" cy=\"340\" rx=\"12\" ry=\"15\" transform=\"rotate(-6 213 340)\"/> <ellipse cx=\"216\" cy=\"366\" rx=\"10\" ry=\"13\" transform=\"rotate(-14 216 366)\"/> </g> <circle cx=\"252\" cy=\"264\" r=\"11\" fill=\"#8ed05e\" stroke=\"#4e8f37\" stroke-width=\"6\"/> </g> <g stroke=\"none\"> <path d=\"M 300 328 Q 330 312 360 326\" fill=\"none\" stroke=\"#5a3a28\" stroke-width=\"9\"/> <path d=\"M 440 326 Q 470 312 500 328\" fill=\"none\" stroke=\"#5a3a28\" stroke-width=\"9\"/> <ellipse cx=\"330\" cy=\"378\" rx=\"27\" ry=\"36\" fill=\"#4a2e1e\"/> <ellipse cx=\"470\" cy=\"378\" rx=\"27\" ry=\"36\" fill=\"#4a2e1e\"/> <circle cx=\"322\" cy=\"364\" r=\"10\" fill=\"#ffffff\"/> <circle cx=\"462\" cy=\"364\" r=\"10\" fill=\"#ffffff\"/> <circle cx=\"340\" cy=\"392\" r=\"5\" fill=\"#ffffff\" opacity=\"0.9\"/> <circle cx=\"480\" cy=\"392\" r=\"5\" fill=\"#ffffff\" opacity=\"0.9\"/> <ellipse cx=\"278\" cy=\"432\" rx=\"30\" ry=\"17\" fill=\"#ffb3a0\" opacity=\"0.85\"/> <ellipse cx=\"522\" cy=\"432\" rx=\"30\" ry=\"17\" fill=\"#ffb3a0\" opacity=\"0.85\"/> </g> <path d=\"M 352 428 Q 400 434 448 428 Q 442 490 400 490 Q 358 490 352 428 Z\" fill=\"#8a3b28\"/> <path d=\"M 372 470 Q 400 452 428 470 Q 414 488 400 488 Q 386 488 372 470 Z\" fill=\"#ff8a75\" stroke=\"none\"/> </g> </svg>","B":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 800\"> <defs> <g id=\"sparkle\"> <path d=\"M 0 -16 Q 3 -3 16 0 Q 3 3 0 16 Q -3 3 -16 0 Q -3 -3 0 -16 Z\" fill=\"#f5c542\"/> </g> </defs> <use href=\"#sparkle\" transform=\"translate(120,200) scale(1.1)\"/> <use href=\"#sparkle\" transform=\"translate(695,620) scale(0.9)\"/> <use href=\"#sparkle\" transform=\"translate(100,520) scale(0.8)\"/> <use href=\"#sparkle\" transform=\"translate(720,270) scale(1.0)\"/> <use href=\"#sparkle\" transform=\"translate(160,670) scale(0.7)\"/> <g stroke=\"#5a3a28\" stroke-width=\"8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"> <ellipse cx=\"212\" cy=\"390\" rx=\"86\" ry=\"104\" fill=\"#b9c2d4\"/> <ellipse cx=\"218\" cy=\"392\" rx=\"54\" ry=\"70\" fill=\"#d9c4ca\" stroke-width=\"6\"/> <ellipse cx=\"588\" cy=\"390\" rx=\"86\" ry=\"104\" fill=\"#b9c2d4\"/> <ellipse cx=\"582\" cy=\"392\" rx=\"54\" ry=\"70\" fill=\"#d9c4ca\" stroke-width=\"6\"/> <path d=\"M 318 505 Q 400 478 482 505 L 500 645 L 300 645 Z\" fill=\"#35577e\"/> <path d=\"M 356 500 L 380 645\" fill=\"none\" stroke=\"#f0ead8\" stroke-width=\"16\"/> <path d=\"M 444 500 L 420 645\" fill=\"none\" stroke=\"#f0ead8\" stroke-width=\"16\"/> <rect x=\"304\" y=\"602\" width=\"192\" height=\"40\" fill=\"#f0ead8\" stroke-width=\"6\"/> <text x=\"400\" y=\"632\" text-anchor=\"middle\" font-family=\"'Noto Sans CJK JP','Hiragino Kaku Gothic ProN',sans-serif\" font-size=\"28\" font-weight=\"bold\" letter-spacing=\"3\" fill=\"#35577e\" stroke=\"none\">おとと</text> <rect x=\"322\" y=\"642\" width=\"52\" height=\"58\" rx=\"20\" fill=\"#b9c2d4\"/> <rect x=\"426\" y=\"642\" width=\"52\" height=\"58\" rx=\"20\" fill=\"#b9c2d4\"/> <ellipse cx=\"345\" cy=\"712\" rx=\"38\" ry=\"20\" fill=\"#ffffff\"/> <ellipse cx=\"455\" cy=\"712\" rx=\"38\" ry=\"20\" fill=\"#ffffff\"/> <ellipse cx=\"400\" cy=\"350\" rx=\"175\" ry=\"165\" fill=\"#b9c2d4\"/> <path d=\"M 232 320 Q 240 178 400 172 Q 560 178 568 320 Q 400 268 232 320 Z\" fill=\"#ffffff\"/> <path d=\"M 228 322 Q 400 262 572 322 L 572 358 Q 400 298 228 358 Z\" fill=\"#f0ead8\"/> <g fill=\"none\" stroke=\"#d8d2c0\" stroke-width=\"6\"> <path d=\"M 298 336 Q 302 324 310 318\"/> <path d=\"M 396 300 Q 400 290 408 284\"/> <path d=\"M 494 322 Q 498 330 504 338\"/> </g> <g stroke=\"none\"> <path d=\"M 292 366 L 364 386\" fill=\"none\" stroke=\"#4a2e1e\" stroke-width=\"14\"/> <path d=\"M 436 386 L 508 366\" fill=\"none\" stroke=\"#4a2e1e\" stroke-width=\"14\"/> <path d=\"M 310 396 Q 332 388 354 396 L 354 418 Q 332 432 310 418 Z\" fill=\"#4a2e1e\"/> <path d=\"M 446 396 Q 468 388 490 396 L 490 418 Q 468 432 446 418 Z\" fill=\"#4a2e1e\"/> <circle cx=\"318\" cy=\"402\" r=\"7\" fill=\"#ffffff\"/> <circle cx=\"454\" cy=\"402\" r=\"7\" fill=\"#ffffff\"/> </g> <path d=\"M 336 478 Q 360 494 388 490\" fill=\"none\" stroke-width=\"9\"/> <circle cx=\"642\" cy=\"468\" r=\"56\" fill=\"#ecca8b\"/> <circle cx=\"642\" cy=\"468\" r=\"42\" fill=\"none\" stroke=\"#d9ae66\" stroke-width=\"5\"/> <g fill=\"#a97b3f\" stroke=\"none\"> <ellipse cx=\"636\" cy=\"468\" rx=\"24\" ry=\"13\"/> <path d=\"M 656 468 L 676 456 L 676 480 Z\"/> <circle cx=\"624\" cy=\"464\" r=\"3.5\" fill=\"#ecca8b\"/> </g> <g fill=\"#d9ae66\" stroke=\"none\"> <circle cx=\"616\" cy=\"442\" r=\"4\"/> <circle cx=\"668\" cy=\"494\" r=\"4\"/> <circle cx=\"612\" cy=\"490\" r=\"3.5\"/> </g> <path d=\"M 376 428 Q 352 492 402 522 Q 448 546 508 520 Q 552 500 588 462 L 562 436 Q 526 478 470 496 Q 428 504 418 474 Q 412 450 426 430 Z\" fill=\"#b9c2d4\"/> <g fill=\"none\" stroke=\"#8e99ad\" stroke-width=\"6\"> <path d=\"M 398 456 Q 408 462 418 460\"/> <path d=\"M 404 492 Q 416 498 428 494\"/> <path d=\"M 508 500 Q 516 492 522 484\"/> </g> <g transform=\"rotate(7 400 546)\"> <rect x=\"316\" y=\"520\" width=\"172\" height=\"54\" rx=\"27\" fill=\"#35577e\"/> </g> <g transform=\"rotate(-7 400 576)\"> <rect x=\"312\" y=\"552\" width=\"176\" height=\"54\" rx=\"27\" fill=\"#35577e\"/> </g> <circle cx=\"338\" cy=\"540\" r=\"22\" fill=\"#b9c2d4\" stroke-width=\"7\"/> <circle cx=\"464\" cy=\"572\" r=\"22\" fill=\"#b9c2d4\" stroke-width=\"7\"/> <path d=\"M 470 528 Q 484 540 482 556\" fill=\"none\" stroke=\"#f0ead8\" stroke-width=\"8\"/> <path d=\"M 330 588 Q 318 576 320 562\" fill=\"none\" stroke=\"#f0ead8\" stroke-width=\"8\"/> </g> </svg>","C":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 800\"> <defs> <g id=\"sparkle\"> <path d=\"M 0 -16 Q 3 -3 16 0 Q 3 3 0 16 Q -3 3 -16 0 Q -3 -3 0 -16 Z\" fill=\"#f5c542\"/> </g> </defs> <use href=\"#sparkle\" transform=\"translate(130,180) scale(1.1)\"/> <use href=\"#sparkle\" transform=\"translate(700,110) scale(0.9)\"/> <use href=\"#sparkle\" transform=\"translate(105,480) scale(0.8)\"/> <use href=\"#sparkle\" transform=\"translate(715,560) scale(0.9)\"/> <use href=\"#sparkle\" transform=\"translate(155,660) scale(0.7)\"/> <g stroke=\"#5a3a28\" stroke-width=\"8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"> <path d=\"M 320 500 Q 400 470 480 500 L 500 610 L 300 610 Z\" fill=\"#ffffff\"/> <path d=\"M 322 528 L 478 528 L 505 690 L 295 690 Z\" fill=\"#2c4a7c\"/> <rect x=\"300\" y=\"652\" width=\"200\" height=\"13\" fill=\"#f0ead8\" stroke=\"none\"/> <ellipse cx=\"378\" cy=\"528\" rx=\"17\" ry=\"10\" fill=\"#f0ead8\" stroke-width=\"6\" transform=\"rotate(-18 378 528)\"/> <ellipse cx=\"422\" cy=\"528\" rx=\"17\" ry=\"10\" fill=\"#f0ead8\" stroke-width=\"6\" transform=\"rotate(18 422 528)\"/> <circle cx=\"400\" cy=\"528\" r=\"9\" fill=\"#f0ead8\" stroke-width=\"6\"/> <text x=\"400\" y=\"602\" text-anchor=\"middle\" font-family=\"'Noto Sans CJK JP','Hiragino Kaku Gothic ProN',sans-serif\" font-size=\"42\" font-weight=\"bold\" letter-spacing=\"4\" fill=\"#ffffff\" stroke=\"none\">西山</text> <text x=\"400\" y=\"646\" text-anchor=\"middle\" font-family=\"'Noto Sans CJK JP','Hiragino Kaku Gothic ProN',sans-serif\" font-size=\"42\" font-weight=\"bold\" letter-spacing=\"4\" fill=\"#ffffff\" stroke=\"none\">商店</text> <ellipse cx=\"340\" cy=\"712\" rx=\"38\" ry=\"20\" fill=\"#ffffff\"/> <ellipse cx=\"460\" cy=\"712\" rx=\"38\" ry=\"20\" fill=\"#ffffff\"/> <path d=\"M 235 430 Q 170 445 152 498 Q 210 502 242 468 Z\" fill=\"#3d6bb0\"/> <path d=\"M 565 430 Q 630 445 648 498 Q 590 502 558 468 Z\" fill=\"#3d6bb0\"/> <ellipse cx=\"400\" cy=\"345\" rx=\"182\" ry=\"172\" fill=\"#ffe3cc\"/> <path d=\"M 224 395 Q 205 240 300 178 Q 355 145 400 145 Q 445 145 500 178 Q 595 240 576 395 Q 400 240 224 395 Z\" fill=\"#3d6bb0\"/> <g fill=\"none\" stroke=\"#2a4a80\" stroke-width=\"9\"> <path d=\"M 278 208 Q 306 228 322 262\"/> <path d=\"M 348 172 Q 366 200 372 240\"/> <path d=\"M 522 208 Q 494 228 478 262\"/> <path d=\"M 452 172 Q 434 200 428 240\"/> </g> <path d=\"M 372 158 Q 356 72 406 46 Q 442 94 428 156 Z\" fill=\"#2f5391\"/> <path d=\"M 394 130 Q 396 95 404 72\" fill=\"none\" stroke=\"#243f6e\" stroke-width=\"6\"/> <path d=\"M 226 346 Q 400 262 574 346 L 574 382 Q 400 298 226 382 Z\" fill=\"#d9553f\"/> <path d=\"M 300 318 Q 330 306 360 300 M 440 300 Q 470 306 500 318\" fill=\"none\" stroke=\"#b8422f\" stroke-width=\"7\"/> <circle cx=\"583\" cy=\"362\" r=\"16\" fill=\"#d9553f\" stroke-width=\"7\"/> <path d=\"M 596 352 Q 650 330 668 296 Q 672 340 636 366 Z\" fill=\"#d9553f\" stroke-width=\"7\"/> <path d=\"M 597 372 Q 648 384 676 372 Q 652 408 606 392 Z\" fill=\"#d9553f\" stroke-width=\"7\"/> <g stroke=\"none\"> <path d=\"M 298 372 Q 332 354 368 364\" fill=\"none\" stroke=\"#4a2e1e\" stroke-width=\"13\"/> <path d=\"M 432 364 Q 468 354 502 372\" fill=\"none\" stroke=\"#4a2e1e\" stroke-width=\"13\"/> <ellipse cx=\"330\" cy=\"404\" rx=\"27\" ry=\"34\" fill=\"#4a2e1e\"/> <ellipse cx=\"470\" cy=\"404\" rx=\"27\" ry=\"34\" fill=\"#4a2e1e\"/> <circle cx=\"322\" cy=\"390\" r=\"10\" fill=\"#ffffff\"/> <circle cx=\"462\" cy=\"390\" r=\"10\" fill=\"#ffffff\"/> <circle cx=\"340\" cy=\"418\" r=\"5\" fill=\"#ffffff\" opacity=\"0.9\"/> <circle cx=\"480\" cy=\"418\" r=\"5\" fill=\"#ffffff\" opacity=\"0.9\"/> <ellipse cx=\"276\" cy=\"450\" rx=\"30\" ry=\"17\" fill=\"#ffb3a0\" opacity=\"0.85\"/> <ellipse cx=\"524\" cy=\"450\" rx=\"30\" ry=\"17\" fill=\"#ffb3a0\" opacity=\"0.85\"/> <ellipse cx=\"364\" cy=\"443\" rx=\"26\" ry=\"10\" fill=\"#4a2e1e\" transform=\"rotate(-14 364 443)\"/> <ellipse cx=\"436\" cy=\"443\" rx=\"26\" ry=\"10\" fill=\"#4a2e1e\" transform=\"rotate(14 436 443)\"/> </g> <path d=\"M 360 456 Q 400 462 440 456 Q 434 508 400 508 Q 366 508 360 456 Z\" fill=\"#8a3b28\"/> <path d=\"M 378 492 Q 400 476 422 492 Q 412 506 400 506 Q 388 506 378 492 Z\" fill=\"#ff8a75\" stroke=\"none\"/> <path d=\"M 462 508 Q 530 488 590 490 L 596 524 Q 528 522 470 545 Z\" fill=\"#ffffff\"/> <path d=\"M 452 552 Q 495 562 528 584 L 512 616 Q 478 592 442 584 Z\" fill=\"#ffffff\"/> <rect x=\"545\" y=\"545\" width=\"150\" height=\"56\" rx=\"10\" fill=\"#c99b5f\"/> <line x1=\"549\" y1=\"562\" x2=\"691\" y2=\"562\" stroke=\"#a87b43\" stroke-width=\"5\"/> <rect x=\"592\" y=\"533\" width=\"60\" height=\"14\" rx=\"5\" fill=\"#8a8f98\" stroke-width=\"6\"/> <circle cx=\"678\" cy=\"580\" r=\"8\" fill=\"#7a5a33\" stroke-width=\"5\"/> <circle cx=\"542\" cy=\"588\" r=\"29\" fill=\"#ffe3cc\"/> <g transform=\"rotate(-8 614 521)\"> <rect x=\"570\" y=\"505\" width=\"88\" height=\"32\" rx=\"14\" fill=\"#7a4a26\"/> <path d=\"M 584 521 Q 614 513 644 521\" fill=\"none\" stroke=\"#5e371c\" stroke-width=\"5\"/> </g> <circle cx=\"620\" cy=\"503\" r=\"29\" fill=\"#ffe3cc\"/> <g fill=\"none\" stroke=\"#c9c9c9\" stroke-width=\"6\"> <path d=\"M 558 496 Q 546 510 554 526\"/> <path d=\"M 540 488 Q 526 506 536 526\"/> </g> <g fill=\"#f2dcb8\" stroke-width=\"5\"> <path d=\"M 702 480 Q 722 454 706 428 Q 736 440 728 480 Q 716 490 702 480 Z\"/> <path d=\"M 664 462 Q 676 444 666 426 Q 686 434 682 462 Q 674 470 664 462 Z\"/> <path d=\"M 718 630 Q 732 612 724 592 Q 746 602 740 632 Q 730 642 718 630 Z\"/> </g> </g> </svg>","D":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 800\"> <defs> <g id=\"sparkle\"> <path d=\"M 0 -16 Q 3 -3 16 0 Q 3 3 0 16 Q -3 3 -16 0 Q -3 -3 0 -16 Z\" fill=\"#f5c542\"/> </g> </defs> <use href=\"#sparkle\" transform=\"translate(130,190) scale(1.1)\"/> <use href=\"#sparkle\" transform=\"translate(680,140) scale(0.9)\"/> <use href=\"#sparkle\" transform=\"translate(105,500) scale(0.8)\"/> <use href=\"#sparkle\" transform=\"translate(700,480) scale(1.0)\"/> <use href=\"#sparkle\" transform=\"translate(660,660) scale(0.7)\"/> <g stroke=\"#5a3a28\" stroke-width=\"8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"> <path d=\"M 275 200 L 242 118 L 318 165 Z\" fill=\"#a97e52\"/> <path d=\"M 525 200 L 558 118 L 482 165 Z\" fill=\"#a97e52\"/> <path d=\"M 318 505 Q 400 478 482 505 L 498 665 L 302 665 Z\" fill=\"#f2e4c8\"/> <path d=\"M 332 528 L 352 502\" fill=\"none\" stroke-width=\"10\"/> <path d=\"M 468 528 L 448 502\" fill=\"none\" stroke-width=\"10\"/> <path d=\"M 322 528 L 478 528 L 502 688 L 298 688 Z\" fill=\"#5f8f5a\"/> <text x=\"400\" y=\"668\" text-anchor=\"middle\" font-family=\"'Noto Sans CJK JP','Hiragino Kaku Gothic ProN',sans-serif\" font-size=\"27\" font-weight=\"bold\" letter-spacing=\"3\" fill=\"#f2e8d0\" stroke=\"none\">宮崎書店</text> <ellipse cx=\"345\" cy=\"708\" rx=\"36\" ry=\"19\" fill=\"#e8a33d\"/> <ellipse cx=\"455\" cy=\"708\" rx=\"36\" ry=\"19\" fill=\"#e8a33d\"/> <path d=\"M 330 700 L 330 712 M 345 698 L 345 714 M 360 700 L 360 712\" stroke-width=\"5\"/> <path d=\"M 440 700 L 440 712 M 455 698 L 455 714 M 470 700 L 470 712\" stroke-width=\"5\"/> <ellipse cx=\"400\" cy=\"345\" rx=\"182\" ry=\"172\" fill=\"#f6e8d2\"/> <path d=\"M 224 395 Q 205 240 300 178 Q 355 145 400 145 Q 445 145 500 178 Q 595 240 576 395 Q 505 302 435 328 Q 400 352 365 328 Q 295 302 224 395 Z\" fill=\"#a97e52\"/> <g fill=\"none\" stroke=\"#8a6540\" stroke-width=\"8\"> <path d=\"M 300 208 Q 322 224 334 252\"/> <path d=\"M 500 208 Q 478 224 466 252\"/> <path d=\"M 400 170 Q 400 195 400 215\"/> </g> <g stroke=\"none\"> <circle cx=\"330\" cy=\"400\" r=\"29\" fill=\"#4a2e1e\"/> <circle cx=\"470\" cy=\"400\" r=\"29\" fill=\"#4a2e1e\"/> <circle cx=\"322\" cy=\"390\" r=\"9\" fill=\"#ffffff\"/> <circle cx=\"462\" cy=\"390\" r=\"9\" fill=\"#ffffff\"/> <circle cx=\"339\" cy=\"410\" r=\"4.5\" fill=\"#ffffff\" opacity=\"0.9\"/> <circle cx=\"479\" cy=\"410\" r=\"4.5\" fill=\"#ffffff\" opacity=\"0.9\"/> <ellipse cx=\"270\" cy=\"448\" rx=\"28\" ry=\"16\" fill=\"#ffb3a0\" opacity=\"0.85\"/> <ellipse cx=\"530\" cy=\"448\" rx=\"28\" ry=\"16\" fill=\"#ffb3a0\" opacity=\"0.85\"/> </g> <g fill=\"#ffffff\" fill-opacity=\"0.35\" stroke=\"#6b4a2a\" stroke-width=\"9\"> <circle cx=\"330\" cy=\"400\" r=\"49\"/> <circle cx=\"470\" cy=\"400\" r=\"49\"/> </g> <path d=\"M 379 394 Q 400 384 421 394\" fill=\"none\" stroke=\"#6b4a2a\" stroke-width=\"9\"/> <path d=\"M 281 392 Q 255 388 236 378\" fill=\"none\" stroke=\"#6b4a2a\" stroke-width=\"9\"/> <path d=\"M 519 392 Q 545 388 564 378\" fill=\"none\" stroke=\"#6b4a2a\" stroke-width=\"9\"/> <path d=\"M 386 442 L 414 442 L 400 472 Z\" fill=\"#e8a33d\"/> <path d=\"M 362 480 Q 400 502 438 480\" fill=\"none\" stroke-width=\"9\"/> <path d=\"M 302 512 Q 400 542 498 512 L 492 606 Q 400 636 308 606 Z\" fill=\"#a05a3f\"/> <path d=\"M 400 528 Q 352 508 314 518 L 320 594 Q 358 586 400 600 Z\" fill=\"#fdf6e3\"/> <path d=\"M 400 528 Q 448 508 486 518 L 480 594 Q 442 586 400 600 Z\" fill=\"#fdf6e3\"/> <g stroke-width=\"5\"> <circle cx=\"345\" cy=\"540\" r=\"11\" fill=\"#f5c542\" stroke=\"#c8912b\"/> <path d=\"M 325 572 Q 345 558 368 570\" fill=\"none\" stroke=\"#5f8f5a\"/> </g> <g stroke-width=\"5\"> <circle cx=\"448\" cy=\"542\" r=\"9\" fill=\"#7cb3d4\" stroke=\"#4a7d9e\"/> <path d=\"M 456 538 L 466 532\" fill=\"none\" stroke=\"#4a7d9e\"/> <path d=\"M 430 566 L 466 562 M 432 578 L 460 574\" fill=\"none\" stroke=\"#b8a888\"/> </g> <path d=\"M 400 528 L 400 600\" fill=\"none\" stroke=\"#d8c8a8\" stroke-width=\"5\"/> <path d=\"M 300 508 Q 268 528 278 562 Q 308 572 330 552 Q 342 528 322 512 Z\" fill=\"#a97e52\"/> <path d=\"M 500 508 Q 532 528 522 562 Q 492 572 470 552 Q 458 528 478 512 Z\" fill=\"#a97e52\"/> </g> </svg>"};
+
+function charSrc(key){
+  const svg = CHAR_SVGS[key];
+  return svg ? "data:image/svg+xml;utf8," + encodeURIComponent(svg) : null;
+}
+
+/* ============================================================
+   ▼ ここから下はシステム部分。基本さわらなくてOKです。
+   ============================================================ */
+const STORE_KEY = "fujitsuka_stamp_rally_v1";
+
+// --- 保存データの読み書き ---
+function loadStamps(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  }catch(e){ return {}; }
+}
+function saveStamps(data){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }catch(e){}
+}
+
+let stamps = loadStamps();
+
+// --- 画面の描画 ---
+function render(){
+  const total = SPOTS.length;
+  const got = SPOTS.filter(s => stamps[s.key]).length;
+
+  document.getElementById("total").textContent = total;
+  document.getElementById("count").textContent = got;
+  document.getElementById("bar-fill").style.width = (got/total*100) + "%";
+
+  // カード一覧
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  SPOTS.forEach(s => {
+    const done = !!stamps[s.key];
+    const src = charSrc(s.key);
+    const iconInner = src
+      ? '<img class="charimg' + (done ? '' : ' locked') + '" src="' + src + '" alt="">'
+      : (done ? s.icon : "❔");
+    const card = document.createElement("div");
+    card.className = "card" + (done ? " done" : "");
+    card.innerHTML =
+      '<div class="stamp-seal">済<br>GET</div>' +
+      '<div class="icon">' + iconInner + '</div>' +
+      '<div class="name">' + s.name + '</div>' +
+      '<div class="status ' + (done ? "got" : "yet") + '">' +
+        (done ? "取得済み ✓" : "未取得") + '</div>';
+    grid.appendChild(card);
+  });
+
+  // コンプリート表示
+  const banner = document.getElementById("complete");
+  if(got === total && total > 0){
+    document.getElementById("reward-img").src = REWARD_IMAGE;
+    banner.classList.add("show");
+  }else{
+    banner.classList.remove("show");
+  }
+
+  // フッターの案内文
+  const foot = document.getElementById("foot-msg");
+  if(got === 0){
+    foot.textContent = "まだスタンプがありません。会場のQRコードを探してみよう！";
+  }else if(got < total){
+    foot.textContent = "あと " + (total - got) + " 個でコンプリート！";
+  }else{
+    foot.textContent = "全スタンプ達成！おつかれさまでした 🎉";
+  }
+}
+
+// --- ポップアップ ---
+function showModal({icon, iconHTML, title, text, sub, confetti}){
+  const iconEl = document.getElementById("m-icon");
+  if(iconHTML){ iconEl.innerHTML = iconHTML; }
+  else{ iconEl.textContent = icon; }
+  document.getElementById("m-title").textContent = title;
+  document.getElementById("m-text").textContent = text;
+  document.getElementById("m-sub").textContent = sub || "";
+  document.getElementById("m-confetti").textContent = confetti || "🎊 ✨ 🎊";
+  document.getElementById("modal-bg").classList.add("show");
+}
+function closeModal(){
+  document.getElementById("modal-bg").classList.remove("show");
+}
+
+// --- QRコードからのアクセス処理 ---
+function handleSpotParam(){
+  const params = new URLSearchParams(window.location.search);
+  const spotKey = params.get("spot");
+  if(!spotKey) return;
+
+  const spot = SPOTS.find(s => s.key === spotKey);
+
+  // URLをきれいにする（?spot=A を消す。リロードで二重処理されないように）
+  const cleanUrl = window.location.origin + window.location.pathname;
+  window.history.replaceState({}, "", cleanUrl);
+
+  if(!spot){
+    showModal({
+      icon:"❓", title:"スポットが見つかりません",
+      text:"このQRコードは対象外のようです。",
+      sub:"係の人に確認してみてね。", confetti:"— —"
+    });
+    return;
+  }
+
+  const spotSrc = charSrc(spot.key);
+  const spotIconHTML = spotSrc ? '<img src="' + spotSrc + '" alt="">' : null;
+
+  const already = !!stamps[spot.key];
+  if(already){
+    showModal({
+      icon: spot.icon, iconHTML: spotIconHTML, title:"すでに取得済みです",
+      text: spot.name + " のスタンプはもう持っているよ！",
+      sub:"他のスポットも探してみよう。", confetti:"✓ ✓ ✓"
+    });
+    return;
+  }
+
+  // スタンプを保存
+  stamps[spot.key] = true;
+  saveStamps(stamps);
+  render();
+
+  const gotNow = SPOTS.filter(s => stamps[s.key]).length;
+  const isComplete = gotNow === SPOTS.length;
+  const meetMsg = spot.chara ? "「" + spot.chara + "」に会えたよ！ " : "";
+
+  showModal({
+    icon: spot.icon,
+    iconHTML: spotIconHTML,
+    title: isComplete ? "コンプリート達成！🎉" : "スタンプ ゲット！",
+    text: spot.name + " のスタンプを手に入れた！",
+    sub: isComplete
+        ? meetMsg + "全部そろいました！画面を下にスクロールしてね。"
+        : meetMsg + "現在 " + gotNow + " / " + SPOTS.length + " 個",
+    confetti: isComplete ? "🎆 🎉 🎆" : "🎊 ✨ 🎊"
+  });
+}
+
+// --- リセット（自作の確認ダイアログ。confirm()は使わない） ---
+function setupReset(){
+  const btn = document.getElementById("reset");
+  btn.addEventListener("click", () => {
+    showModal({
+      icon:"🗑️", title:"リセットしますか？",
+      text:"集めたスタンプをすべて消します。",
+      sub:"もう一度「とじる」の下のボタンで確定します。",
+      confetti:"— —"
+    });
+    // ボタンを一時的にリセット確定用に変える
+    const closeBtn = document.getElementById("m-close");
+    closeBtn.textContent = "本当にリセットする";
+    closeBtn.dataset.mode = "reset";
+  });
+}
+
+// --- 初期化 ---
+document.getElementById("m-close").addEventListener("click", function(){
+  if(this.dataset.mode === "reset"){
+    stamps = {};
+    saveStamps(stamps);
+    render();
+    this.dataset.mode = "";
+    this.textContent = "とじる";
+    closeModal();
+    showModal({ icon:"✨", title:"リセットしました", text:"スタンプがぜんぶ消えました。", sub:"また最初から集められます！", confetti:"— —" });
+    return;
+  }
+  closeModal();
+});
+// 背景クリックでも閉じる
+document.getElementById("modal-bg").addEventListener("click", function(e){
+  if(e.target === this){
+    const closeBtn = document.getElementById("m-close");
+    closeBtn.dataset.mode = ""; closeBtn.textContent = "とじる";
+    closeModal();
+  }
+});
+
+render();
+setupReset();
+handleSpotParam();
+</script>
+</body>
+</html>
