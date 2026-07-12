@@ -206,6 +206,13 @@
   .card{ cursor:pointer; }
   .card:active{ transform:scale(.97); }
   .tap-hint{ font-size:.68rem; color:var(--done); margin-top:6px; font-weight:700; }
+  /* 保存できない環境への警告バナー */
+  #storage-warn{
+    position:relative; z-index:5;
+    background:#ffedb8; color:#7a4a00; border-bottom:2px solid #e8a33d;
+    font-size:.82rem; font-weight:700; line-height:1.7;
+    padding:10px 14px; text-align:center;
+  }
   .modal p.desc-text{ text-align:left; line-height:1.9; }
   /* ふりがな（ルビ） */
   ruby rt{ font-size:.52em; font-weight:400; opacity:.9; }
@@ -412,15 +419,65 @@ function charSrc(key){
    ============================================================ */
 const STORE_KEY = "fujitsuka_stamp_rally_v1";
 
-// --- 保存データの読み書き ---
+// --- 保存データの読み書き（localStorage＋Cookieの二重保存で消えにくく） ---
+function cookieRead(key){
+  try{
+    const m = document.cookie.match(new RegExp("(?:^|; )" + key + "=([^;]*)"));
+    return m ? JSON.parse(decodeURIComponent(m[1])) : null;
+  }catch(e){ return null; }
+}
+function cookieWrite(key, obj){
+  try{
+    document.cookie = key + "=" + encodeURIComponent(JSON.stringify(obj)) +
+      "; max-age=1209600; path=/; SameSite=Lax";
+  }catch(e){}
+}
 function loadStamps(){
+  let ls = null, ck = null;
   try{
     const raw = localStorage.getItem(STORE_KEY);
-    return raw ? JSON.parse(raw) : {};
-  }catch(e){ return {}; }
+    ls = raw ? JSON.parse(raw) : null;
+  }catch(e){}
+  ck = cookieRead(STORE_KEY);
+  // 両方の記録を合体（どちらかにあるスタンプは有効）
+  const merged = Object.assign({}, ck || {}, ls || {});
+  return merged;
 }
 function saveStamps(data){
   try{ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }catch(e){}
+  cookieWrite(STORE_KEY, data);
+}
+
+// --- 保存できる環境かチェック＆アプリ内ブラウザの検出 ---
+function storageHealthCheck(){
+  let lsOK = false, ckOK = false;
+  try{
+    localStorage.setItem("__t__", "1");
+    lsOK = localStorage.getItem("__t__") === "1";
+    localStorage.removeItem("__t__");
+  }catch(e){}
+  try{
+    document.cookie = "__t__=1; max-age=60; path=/; SameSite=Lax";
+    ckOK = document.cookie.indexOf("__t__=1") !== -1;
+  }catch(e){}
+
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPhone|iPad|iPod/.test(ua);
+  // iOSでUAに "Safari" が無い＝アプリ内ブラウザ(WKWebView)の可能性が高い
+  const inAppBrowser = (isIOS && !/Safari/.test(ua)) || /Line\/|FBAN|FBAV|Instagram/.test(ua);
+
+  let msg = "";
+  if(!lsOK && !ckOK){
+    msg = '⚠️ この<ruby>画面<rt>がめん</rt></ruby>ではスタンプを<ruby>保存<rt>ほぞん</rt></ruby>できません。プライベートモードをやめるか、Safariで<ruby>開<rt>ひら</rt></ruby>き<ruby>直<rt>なお</rt></ruby>してね。';
+  }else if(inAppBrowser){
+    msg = '⚠️ アプリの<ruby>中<rt>なか</rt></ruby>のブラウザだと、スタンプが<ruby>消<rt>き</rt></ruby>えることがあります。QRはiPhoneの「カメラ」アプリで<ruby>読<rt>よ</rt></ruby>み<ruby>取<rt>と</rt></ruby>ってね。';
+  }
+  if(msg){
+    const bar = document.createElement("div");
+    bar.id = "storage-warn";
+    bar.innerHTML = msg;
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
 }
 
 let stamps = loadStamps();
@@ -675,6 +732,7 @@ document.getElementById("modal-bg").addEventListener("click", function(e){
   }
 });
 
+storageHealthCheck();
 render();
 setupReset();
 setupEntryForm();
