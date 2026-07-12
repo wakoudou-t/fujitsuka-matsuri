@@ -3,55 +3,88 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#c8442a">
-<title>藤塚祭り スタンプラリー</title>
+<meta name="theme-color" content="#16203f">
+<title>さぬき高松まつり前夜祭〜歩行者天国・大縁日祭 スタンプラリー</title>
 <style>
   /* ===== 全体設定 ===== */
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   :root{
-    --main: #c8442a;        /* 祭りの朱色 */
-    --main-dark: #a3341f;
-    --accent: #e8a33d;      /* 提灯の黄 */
-    --bg: #fff7ee;
-    --card: #ffffff;
-    --ink: #3a2a20;
+    --main: #e05740;        /* 提灯の灯りの朱 */
+    --main-dark: #b23b28;
+    --accent: #f0b74e;      /* 提灯の金 */
+    --bg: #16203f;          /* 夜空の紺 */
+    --card: #ffffff;        /* カードは明るいまま（読みやすさ確保） */
+    --ink: #2c2418;
     --muted: #9a8778;
     --done: #2f9e6f;        /* 取得済みの緑 */
-    --shadow: 0 4px 14px rgba(0,0,0,.08);
+    --night-text: #f3e7cf;  /* 紺背景の上に置く文字色 */
+    --night-sub: #b9c3e0;
+    --shadow: 0 6px 18px rgba(0,0,0,.35);
   }
-  html,body{ height:100%; }
+  html{ height:100%; }
+  /* 夜祭りの透過背景イラスト */
+  body::before{
+    content:"";
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20430%22%3E%20%3Cdefs%3E%20%3CradialGradient%20id%3D%22lg%22%20cx%3D%2250%25%22%20cy%3D%2245%25%22%20r%3D%2260%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ffd27a%22%20stop-opacity%3D%220.6%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23ffd27a%22%20stop-opacity%3D%220%22%2F%3E%20%3C%2FradialGradient%3E%20%3Cg%20id%3D%22ln-r%22%3E%20%3Ccircle%20r%3D%2246%22%20fill%3D%22url(%23lg)%22%2F%3E%20%3Cellipse%20rx%3D%2220%22%20ry%3D%2226%22%20fill%3D%22%23d94f38%22%20opacity%3D%220.95%22%2F%3E%20%3Cpath%20d%3D%22M%20-10%20-19%20Q%20-13%200%20-10%2019%20M%200%20-23%20Q%200%200%200%2023%20M%2010%20-19%20Q%2013%200%2010%2019%22%20fill%3D%22none%22%20stroke%3D%22%23a3341f%22%20stroke-width%3D%223%22%20opacity%3D%220.9%22%2F%3E%20%3Crect%20x%3D%22-7%22%20y%3D%22-30%22%20width%3D%2214%22%20height%3D%225%22%20rx%3D%222%22%20fill%3D%22%232a1f18%22%20opacity%3D%220.8%22%2F%3E%20%3Crect%20x%3D%22-7%22%20y%3D%2225%22%20width%3D%2214%22%20height%3D%225%22%20rx%3D%222%22%20fill%3D%22%232a1f18%22%20opacity%3D%220.8%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20id%3D%22ln-y%22%3E%20%3Ccircle%20r%3D%2246%22%20fill%3D%22url(%23lg)%22%2F%3E%20%3Cellipse%20rx%3D%2220%22%20ry%3D%2226%22%20fill%3D%22%23e8a33d%22%20opacity%3D%220.95%22%2F%3E%20%3Cpath%20d%3D%22M%20-10%20-19%20Q%20-13%200%20-10%2019%20M%200%20-23%20Q%200%200%200%2023%20M%2010%20-19%20Q%2013%200%2010%2019%22%20fill%3D%22none%22%20stroke%3D%22%23c8912b%22%20stroke-width%3D%223%22%20opacity%3D%220.9%22%2F%3E%20%3Crect%20x%3D%22-7%22%20y%3D%22-30%22%20width%3D%2214%22%20height%3D%225%22%20rx%3D%222%22%20fill%3D%22%232a1f18%22%20opacity%3D%220.8%22%2F%3E%20%3Crect%20x%3D%22-7%22%20y%3D%2225%22%20width%3D%2214%22%20height%3D%225%22%20rx%3D%222%22%20fill%3D%22%232a1f18%22%20opacity%3D%220.8%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fdefs%3E%20%3Cellipse%20cx%3D%22400%22%20cy%3D%22410%22%20rx%3D%22520%22%20ry%3D%22120%22%20fill%3D%22%23ffdf9e%22%20opacity%3D%220.13%22%2F%3E%20%3Cg%20transform%3D%22translate(20%2C150)%22%20opacity%3D%220.55%22%3E%20%3Cpath%20d%3D%22M%20-10%2060%20L%2020%200%20L%20190%200%20L%20220%2060%20Z%22%20fill%3D%22%23c8442a%22%2F%3E%20%3Cpath%20d%3D%22M%20-10%2060%20L%20220%2060%20L%20220%2080%20L%20-10%2080%20Z%22%20fill%3D%22%238f2f1c%22%2F%3E%20%3Cg%20fill%3D%22%23f0e6d2%22%20opacity%3D%220.9%22%3E%20%3Crect%20x%3D%226%22%20y%3D%2260%22%20width%3D%2224%22%20height%3D%2220%22%2F%3E%3Crect%20x%3D%2254%22%20y%3D%2260%22%20width%3D%2224%22%20height%3D%2220%22%2F%3E%20%3Crect%20x%3D%22102%22%20y%3D%2260%22%20width%3D%2224%22%20height%3D%2220%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%2260%22%20width%3D%2224%22%20height%3D%2220%22%2F%3E%20%3Crect%20x%3D%22198%22%20y%3D%2260%22%20width%3D%2216%22%20height%3D%2220%22%2F%3E%20%3C%2Fg%3E%20%3Cpath%20d%3D%22M%208%2080%20L%208%20280%20M%20200%2080%20L%20200%20280%22%20stroke%3D%22%232a1f18%22%20stroke-width%3D%2210%22%2F%3E%20%3Crect%20x%3D%2230%22%20y%3D%22130%22%20width%3D%22150%22%20height%3D%22150%22%20rx%3D%226%22%20fill%3D%22%23ffdf9e%22%20opacity%3D%220.8%22%2F%3E%20%3Ccircle%20cx%3D%2230%22%20cy%3D%22120%22%20r%3D%229%22%20fill%3D%22%23ffe9a8%22%2F%3E%20%3Ccircle%20cx%3D%22180%22%20cy%3D%22120%22%20r%3D%229%22%20fill%3D%22%23ffe9a8%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20transform%3D%22translate(575%2C175)%22%20opacity%3D%220.55%22%3E%20%3Cpath%20d%3D%22M%20-10%2055%20L%2018%200%20L%20178%200%20L%20206%2055%20Z%22%20fill%3D%22%23e8a33d%22%2F%3E%20%3Cpath%20d%3D%22M%20-10%2055%20L%20206%2055%20L%20206%2074%20L%20-10%2074%20Z%22%20fill%3D%22%23b07d24%22%2F%3E%20%3Cpath%20d%3D%22M%206%2074%20L%206%20260%20M%20190%2074%20L%20190%20260%22%20stroke%3D%22%232a1f18%22%20stroke-width%3D%2210%22%2F%3E%20%3Crect%20x%3D%2226%22%20y%3D%22118%22%20width%3D%22144%22%20height%3D%22142%22%20rx%3D%226%22%20fill%3D%22%23ffe9c2%22%20opacity%3D%220.8%22%2F%3E%20%3Ccircle%20cx%3D%2226%22%20cy%3D%22110%22%20r%3D%229%22%20fill%3D%22%23ffe9a8%22%2F%3E%20%3Ccircle%20cx%3D%22170%22%20cy%3D%22110%22%20r%3D%229%22%20fill%3D%22%23ffe9a8%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20opacity%3D%220.62%22%3E%20%3Cpath%20d%3D%22M%20280%20120%20L%20400%2040%20L%20520%20120%20Z%22%20fill%3D%22%23c23b28%22%2F%3E%20%3Crect%20x%3D%22391%22%20y%3D%2230%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%223%22%20fill%3D%22%238f2f1c%22%2F%3E%20%3Cg%3E%20%3Crect%20x%3D%22288%22%20y%3D%22120%22%20width%3D%2229%22%20height%3D%2224%22%20fill%3D%22%23f0e6d2%22%2F%3E%20%3Crect%20x%3D%22317%22%20y%3D%22120%22%20width%3D%2229%22%20height%3D%2224%22%20fill%3D%22%23d94f38%22%2F%3E%20%3Crect%20x%3D%22346%22%20y%3D%22120%22%20width%3D%2229%22%20height%3D%2224%22%20fill%3D%22%23f0e6d2%22%2F%3E%20%3Crect%20x%3D%22375%22%20y%3D%22120%22%20width%3D%2229%22%20height%3D%2224%22%20fill%3D%22%23d94f38%22%2F%3E%20%3Crect%20x%3D%22404%22%20y%3D%22120%22%20width%3D%2229%22%20height%3D%2224%22%20fill%3D%22%23f0e6d2%22%2F%3E%20%3Crect%20x%3D%22433%22%20y%3D%22120%22%20width%3D%2229%22%20height%3D%2224%22%20fill%3D%22%23d94f38%22%2F%3E%20%3Crect%20x%3D%22462%22%20y%3D%22120%22%20width%3D%2229%22%20height%3D%2224%22%20fill%3D%22%23f0e6d2%22%2F%3E%20%3Crect%20x%3D%22491%22%20y%3D%22120%22%20width%3D%2221%22%20height%3D%2224%22%20fill%3D%22%23d94f38%22%2F%3E%20%3C%2Fg%3E%20%3Cuse%20href%3D%22%23ln-r%22%20transform%3D%22translate(312%2C168)%20scale(0.52)%22%2F%3E%20%3Cuse%20href%3D%22%23ln-r%22%20transform%3D%22translate(488%2C168)%20scale(0.52)%22%2F%3E%20%3Crect%20x%3D%22292%22%20y%3D%22146%22%20width%3D%22216%22%20height%3D%2216%22%20fill%3D%22%236b5030%22%2F%3E%20%3Crect%20x%3D%22306%22%20y%3D%22182%22%20width%3D%22188%22%20height%3D%229%22%20rx%3D%223%22%20fill%3D%22%235a4632%22%2F%3E%20%3Crect%20x%3D%22300%22%20y%3D%22162%22%20width%3D%2214%22%20height%3D%22200%22%20fill%3D%22%234a3a28%22%2F%3E%20%3Crect%20x%3D%22486%22%20y%3D%22162%22%20width%3D%2214%22%20height%3D%22200%22%20fill%3D%22%234a3a28%22%2F%3E%20%3Cg%20transform%3D%22translate(400%2C182)%22%3E%20%3Cpath%20d%3D%22M%20-26%206%20L%20-38%2040%20M%2026%206%20L%2038%2040%22%20stroke%3D%22%232a1f18%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Crect%20x%3D%22-28%22%20y%3D%22-16%22%20width%3D%2256%22%20height%3D%2234%22%20rx%3D%229%22%20fill%3D%22%23c8442a%22%2F%3E%20%3Cellipse%20cx%3D%22-26%22%20cy%3D%221%22%20rx%3D%229%22%20ry%3D%2217%22%20fill%3D%22%23e8dcc8%22%2F%3E%20%3Cellipse%20cx%3D%2226%22%20cy%3D%221%22%20rx%3D%229%22%20ry%3D%2217%22%20fill%3D%22%23f0e6d2%22%2F%3E%20%3Ccircle%20cx%3D%2226%22%20cy%3D%221%22%20r%3D%2210%22%20fill%3D%22none%22%20stroke%3D%22%23c8912b%22%20stroke-width%3D%222.5%22%2F%3E%20%3C%2Fg%3E%20%3Cg%3E%20%3Crect%20x%3D%22314%22%20y%3D%22205%22%20width%3D%2222.4%22%20height%3D%22160%22%20fill%3D%22%23f0e6d2%22%2F%3E%20%3Crect%20x%3D%22336.4%22%20y%3D%22205%22%20width%3D%2222.4%22%20height%3D%22160%22%20fill%3D%22%23d94f38%22%2F%3E%20%3Crect%20x%3D%22358.8%22%20y%3D%22205%22%20width%3D%2222.4%22%20height%3D%22160%22%20fill%3D%22%23f0e6d2%22%2F%3E%20%3Crect%20x%3D%22381.2%22%20y%3D%22205%22%20width%3D%2222.4%22%20height%3D%22160%22%20fill%3D%22%23d94f38%22%2F%3E%20%3Crect%20x%3D%22403.6%22%20y%3D%22205%22%20width%3D%2222.4%22%20height%3D%22160%22%20fill%3D%22%23f0e6d2%22%2F%3E%20%3Crect%20x%3D%22426%22%20y%3D%22205%22%20width%3D%2222.4%22%20height%3D%22160%22%20fill%3D%22%23d94f38%22%2F%3E%20%3Crect%20x%3D%22448.4%22%20y%3D%22205%22%20width%3D%2222.4%22%20height%3D%22160%22%20fill%3D%22%23f0e6d2%22%2F%3E%20%3Crect%20x%3D%22470.8%22%20y%3D%22205%22%20width%3D%2219.2%22%20height%3D%22160%22%20fill%3D%22%23d94f38%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fg%3E%20%3Cpath%20d%3D%22M%20-10%2034%20Q%20200%2066%20400%2048%20Q%20600%2030%20810%2060%22%20fill%3D%22none%22%20stroke%3D%22%236b5030%22%20stroke-width%3D%223%22%20opacity%3D%220.5%22%2F%3E%20%3Cuse%20href%3D%22%23ln-r%22%20transform%3D%22translate(55%2C52)%22%2F%3E%20%3Cuse%20href%3D%22%23ln-y%22%20transform%3D%22translate(180%2C60)%22%2F%3E%20%3Cuse%20href%3D%22%23ln-r%22%20transform%3D%22translate(305%2C50)%22%2F%3E%20%3Cuse%20href%3D%22%23ln-y%22%20transform%3D%22translate(430%2C44)%22%2F%3E%20%3Cuse%20href%3D%22%23ln-r%22%20transform%3D%22translate(560%2C42)%22%2F%3E%20%3Cuse%20href%3D%22%23ln-y%22%20transform%3D%22translate(700%2C54)%22%2F%3E%20%3C%2Fsvg%3E") center bottom / auto 190px no-repeat,
+      url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20760%22%3E%20%3Cdefs%3E%20%3CradialGradient%20id%3D%22fw%22%20cx%3D%2250%25%22%20cy%3D%2250%25%22%20r%3D%2250%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ffe9a8%22%20stop-opacity%3D%220.75%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23ffe9a8%22%20stop-opacity%3D%220%22%2F%3E%20%3C%2FradialGradient%3E%20%3CradialGradient%20id%3D%22mn%22%20cx%3D%2250%25%22%20cy%3D%2250%25%22%20r%3D%2250%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23fdf3d0%22%20stop-opacity%3D%220.8%22%2F%3E%20%3Cstop%20offset%3D%2280%25%22%20stop-color%3D%22%23fdf3d0%22%20stop-opacity%3D%220.5%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23fdf3d0%22%20stop-opacity%3D%220%22%2F%3E%20%3C%2FradialGradient%3E%20%3C%2Fdefs%3E%20%3Ccircle%20cx%3D%22650%22%20cy%3D%22130%22%20r%3D%2266%22%20fill%3D%22url(%23mn)%22%2F%3E%20%3Ccircle%20cx%3D%22650%22%20cy%3D%22130%22%20r%3D%2236%22%20fill%3D%22%23fdf3d0%22%20opacity%3D%220.8%22%2F%3E%20%3Ccircle%20cx%3D%22666%22%20cy%3D%22120%22%20r%3D%2236%22%20fill%3D%22%231c2748%22%20opacity%3D%220.5%22%2F%3E%20%3Cg%20fill%3D%22%23fff6da%22%3E%20%3Ccircle%20cx%3D%22110%22%20cy%3D%2280%22%20r%3D%223%22%20opacity%3D%220.8%22%2F%3E%3Ccircle%20cx%3D%22230%22%20cy%3D%22140%22%20r%3D%222.2%22%20opacity%3D%220.6%22%2F%3E%20%3Ccircle%20cx%3D%22390%22%20cy%3D%2270%22%20r%3D%222.6%22%20opacity%3D%220.7%22%2F%3E%3Ccircle%20cx%3D%22520%22%20cy%3D%22120%22%20r%3D%222%22%20opacity%3D%220.55%22%2F%3E%20%3Ccircle%20cx%3D%2270%22%20cy%3D%22210%22%20r%3D%222.4%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22250%22%20r%3D%222%22%20opacity%3D%220.5%22%2F%3E%20%3Ccircle%20cx%3D%22730%22%20cy%3D%22270%22%20r%3D%222.6%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%22170%22%20cy%3D%22330%22%20r%3D%222%22%20opacity%3D%220.5%22%2F%3E%20%3Ccircle%20cx%3D%22600%22%20cy%3D%22380%22%20r%3D%222.2%22%20opacity%3D%220.55%22%2F%3E%3Ccircle%20cx%3D%22460%22%20cy%3D%22300%22%20r%3D%221.8%22%20opacity%3D%220.5%22%2F%3E%20%3Ccircle%20cx%3D%22120%22%20cy%3D%22470%22%20r%3D%222.4%22%20opacity%3D%220.55%22%2F%3E%3Ccircle%20cx%3D%22680%22%20cy%3D%22520%22%20r%3D%222.2%22%20opacity%3D%220.5%22%2F%3E%20%3Ccircle%20cx%3D%22340%22%20cy%3D%22560%22%20r%3D%222%22%20opacity%3D%220.45%22%2F%3E%3Ccircle%20cx%3D%22540%22%20cy%3D%22620%22%20r%3D%222.4%22%20opacity%3D%220.5%22%2F%3E%20%3Ccircle%20cx%3D%22220%22%20cy%3D%22660%22%20r%3D%222%22%20opacity%3D%220.45%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20fill%3D%22%23ffe9a8%22%20opacity%3D%220.7%22%3E%20%3Cpath%20d%3D%22M%20150%20180%20l%203%209%209%203%20-9%203%20-3%209%20-3%20-9%20-9%20-3%209%20-3%20Z%22%2F%3E%20%3Cpath%20d%3D%22M%20560%20210%20l%202.5%208%208%202.5%20-8%202.5%20-2.5%208%20-2.5%20-8%20-8%20-2.5%208%20-2.5%20Z%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20transform%3D%22translate(165%2C235)%22%3E%20%3Ccircle%20r%3D%22115%22%20fill%3D%22url(%23fw)%22%2F%3E%20%3Cg%20stroke%3D%22%23ffcf6b%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.8%22%3E%20%3Cpath%20d%3D%22M%200%20-100%20L%200%20-58%20M%2071%20-71%20L%2041%20-41%20M%20100%200%20L%2058%200%20M%2071%2071%20L%2041%2041%20M%200%20100%20L%200%2058%20M%20-71%2071%20L%20-41%2041%20M%20-100%200%20L%20-58%200%20M%20-71%20-71%20L%20-41%20-41%22%2F%3E%20%3Cpath%20d%3D%22M%2038%20-92%20L%2022%20-54%20M%2092%20-38%20L%2054%20-22%20M%2092%2038%20L%2054%2022%20M%2038%2092%20L%2022%2054%20M%20-38%2092%20L%20-22%2054%20M%20-92%2038%20L%20-54%2022%20M%20-92%20-38%20L%20-54%20-22%20M%20-38%20-92%20L%20-22%20-54%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20fill%3D%22%23fff0c0%22%20opacity%3D%220.85%22%3E%20%3Ccircle%20cx%3D%220%22%20cy%3D%22-112%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2279%22%20cy%3D%22-79%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%22112%22%20cy%3D%220%22%20r%3D%226%22%2F%3E%20%3Ccircle%20cx%3D%2279%22%20cy%3D%2279%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22112%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%22-79%22%20cy%3D%2279%22%20r%3D%226%22%2F%3E%20%3Ccircle%20cx%3D%22-112%22%20cy%3D%220%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%22-79%22%20cy%3D%22-79%22%20r%3D%226%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fg%3E%20%3Cg%20transform%3D%22translate(610%2C560)%20scale(0.7)%22%3E%20%3Ccircle%20r%3D%22120%22%20fill%3D%22url(%23fw)%22%20opacity%3D%220.8%22%2F%3E%20%3Cg%20stroke%3D%22%23ff9f7b%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.75%22%3E%20%3Cpath%20d%3D%22M%200%20-100%20L%200%20-55%20M%2071%20-71%20L%2039%20-39%20M%20100%200%20L%2055%200%20M%2071%2071%20L%2039%2039%20M%200%20100%20L%200%2055%20M%20-71%2071%20L%20-39%2039%20M%20-100%200%20L%20-55%200%20M%20-71%20-71%20L%20-39%20-39%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20fill%3D%22%23ffd9c0%22%20opacity%3D%220.8%22%3E%20%3Ccircle%20cx%3D%220%22%20cy%3D%22-112%22%20r%3D%227%22%2F%3E%3Ccircle%20cx%3D%2279%22%20cy%3D%22-79%22%20r%3D%227%22%2F%3E%3Ccircle%20cx%3D%22112%22%20cy%3D%220%22%20r%3D%227%22%2F%3E%20%3Ccircle%20cx%3D%2279%22%20cy%3D%2279%22%20r%3D%227%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22112%22%20r%3D%227%22%2F%3E%3Ccircle%20cx%3D%22-79%22%20cy%3D%2279%22%20r%3D%227%22%2F%3E%20%3Ccircle%20cx%3D%22-112%22%20cy%3D%220%22%20r%3D%227%22%2F%3E%3Ccircle%20cx%3D%22-79%22%20cy%3D%22-79%22%20r%3D%227%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E") center top / cover no-repeat,
+      radial-gradient(circle at 50% 2%, rgba(58,76,134,.5), transparent 55%),
+      linear-gradient(180deg, #26325e 0%, #1a2340 46%, #121936 100%);
+  }
+  header, .wrap{ position:relative; z-index:1; }
   body{
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Meiryo", sans-serif;
     color: var(--ink);
     background: var(--bg);
-    background-image:
-      radial-gradient(circle at 12% 8%, rgba(232,163,61,.18), transparent 40%),
-      radial-gradient(circle at 88% 4%, rgba(200,68,42,.14), transparent 42%);
     min-height: 100%;
-    padding-bottom: 40px;
+    padding-bottom: 235px;
+  }
+  @media (min-width:760px){
+    body::before{ background-size: auto 240px, cover, auto, auto; }
+    body{ padding-bottom: 285px; }
   }
   .wrap{ max-width: 560px; margin: 0 auto; padding: 0 16px; }
 
   /* ===== ヘッダー ===== */
   header{
-    background: linear-gradient(135deg, var(--main), var(--main-dark));
+    background: linear-gradient(160deg, #2c3a68 0%, #1c2748 100%);
     color:#fff;
-    padding: 22px 16px 26px;
+    padding: 18px 16px 26px;
     text-align:center;
-    border-bottom: 4px dashed rgba(255,255,255,.35);
+    border-bottom: 3px dashed rgba(240,183,78,.5);
     position: relative;
     overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,.4);
   }
   header::before{
     content:"";
     position:absolute; inset:0;
     background:
-      repeating-linear-gradient(90deg, transparent 0 26px, rgba(255,255,255,.05) 26px 52px);
+      radial-gradient(circle at 18% 12%, rgba(240,183,78,.22), transparent 30%),
+      radial-gradient(circle at 84% 20%, rgba(224,87,64,.20), transparent 34%);
     pointer-events:none;
   }
-  header h1{ font-size: 1.5rem; letter-spacing:.04em; position:relative; }
-  header p{ font-size:.85rem; margin-top:6px; opacity:.92; position:relative; }
-  .lantern{ font-size:1.4rem; }
+  header > *{ position:relative; }
+  .lantern{ font-size:1.3rem; }
+  .org{
+    font-size:.72rem; letter-spacing:.18em; color:var(--accent);
+    margin-top:4px; font-weight:700;
+  }
+  header h1{
+    font-size: 1.42rem; letter-spacing:.02em; margin-top:5px;
+    text-shadow: 0 2px 10px rgba(0,0,0,.4);
+  }
+  .subtitle{ font-size:.9rem; margin-top:5px; color:var(--night-text); opacity:.95; }
+  .rally-badge{
+    display:inline-block; margin-top:12px;
+    background: linear-gradient(135deg, var(--main), var(--main-dark));
+    color:#fff; font-weight:800; font-size:1rem; letter-spacing:.06em;
+    padding:7px 22px; border-radius:99px;
+    box-shadow: 0 3px 12px rgba(224,87,64,.5);
+    border:1px solid rgba(255,255,255,.25);
+  }
+  header p{ font-size:.85rem; margin-top:10px; color:var(--night-sub); }
 
   /* ===== 進捗バー ===== */
   .progress-box{
@@ -89,7 +122,7 @@
   .save-hint{ font-size:.78rem; color:var(--muted); margin-top:10px; }
 
   /* ===== スタンプ一覧 ===== */
-  h2.section{ font-size:1.05rem; margin:26px 4px 12px; display:flex; align-items:center; gap:8px; }
+  h2.section{ font-size:1.05rem; margin:26px 4px 12px; display:flex; align-items:center; gap:8px; color:var(--night-text); text-shadow:0 1px 6px rgba(0,0,0,.4); }
   .grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
   .card{
     background:var(--card);
@@ -120,6 +153,10 @@
   }
   .card .status.yet{ background:#f0e6da; color:var(--muted); }
   .card .status.got{ background:var(--done); color:#fff; }
+  .card{ cursor:pointer; }
+  .card:active{ transform:scale(.97); }
+  .tap-hint{ font-size:.68rem; color:var(--done); margin-top:6px; font-weight:700; }
+  .modal p.desc-text{ text-align:left; line-height:1.7; }
   /* 取得済みスタンプの朱印風マーク */
   .stamp-seal{
     display:none;
@@ -135,12 +172,12 @@
 
   /* ===== フッター操作 ===== */
   .foot{ margin-top:26px; text-align:center; }
-  .foot p{ font-size:.78rem; color:var(--muted); margin-bottom:10px; line-height:1.6; }
+  .foot p{ font-size:.78rem; color:var(--night-sub); margin-bottom:10px; line-height:1.6; }
   .btn-reset{
-    background:none; border:1px solid #ddcdbd; color:var(--muted);
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.25); color:var(--night-sub);
     font-size:.8rem; padding:8px 16px; border-radius:99px; cursor:pointer;
   }
-  .btn-reset:active{ background:#f0e6da; }
+  .btn-reset:active{ background:rgba(255,255,255,.14); }
 
   /* ===== 取得ポップアップ ===== */
   .modal-bg{
@@ -173,7 +210,7 @@
   @keyframes fade{ from{ opacity:0 } to{ opacity:1 } }
 
   @media (min-width:480px){
-    header h1{ font-size:1.7rem; }
+    header h1{ font-size:1.6rem; }
   }
 </style>
 </head>
@@ -181,7 +218,10 @@
 
   <header>
     <div class="lantern">🏮 🎆 🏮</div>
-    <h1>藤塚祭り スタンプラリー</h1>
+    <div class="org">藤塚北の町商店会</div>
+    <h1>さぬき高松まつり前夜祭</h1>
+    <div class="subtitle">〜 歩行者天国・大縁日祭 〜</div>
+    <div class="rally-badge">スタンプラリー</div>
     <p>会場のQRコードを読み取ってスタンプを集めよう！</p>
   </header>
 
@@ -237,28 +277,43 @@
    スポットを増やす/減らすときは、この { } のブロックを足し引きするだけ。
    ============================================================ */
 const SPOTS = [
-  { key: "A", name: "藤塚神社",       icon: "⛩️", chara: "ふじのかみ" },
-  { key: "B", name: "おせんべい屋さん", icon: "🐘", chara: "おとと" },
-  { key: "C", name: "西山商店",       icon: "🐟", chara: "カツオジさん" },
-  { key: "D", name: "宮崎書店",       icon: "🦉", chara: "フクロウ店長" },
-  { key: "E", name: "？？？",         icon: "🎆", chara: null },
+  { key: "A", name: "藤塚神社",       icon: "⛩️", chara: "ふじのかみ",
+    desc: "藤塚神社にまつられている、成長の神さま「稚産霊神（ワクムスビノカミ）」の子ども。頭の双葉と手の稲穂は、みんながすくすく育つおまじない。藤色のかみの毛は、町の名前の「藤」の花の色なんだよ。" },
+  { key: "B", name: "おせんべい屋さん", icon: "🐘", chara: "おとと",
+    desc: "おせんべい屋さんの大将。小魚の形が浮かび上がった「おととせんべい」が自慢の一品。いつも腕組みしてキリッとしているけど、ほんとうは子どもが大好きな優しい大将なんだって。" },
+  { key: "C", name: "西山商店",       icon: "🐟", chara: "カツオジさん",
+    desc: "昔ながらの鰹節屋「西山商店」の熱血職人。毎朝いちばんに鰹節を削る「シュッシュッ」という音が、商店街の目覚まし時計だったんだとか。削りたての鰹節の香りは最高！" },
+  { key: "D", name: "宮崎書店",       icon: "🦉", chara: "フクロウ店長",
+    desc: "街の小さな本屋さん「宮崎書店」の物知り店長。大きな丸メガネの奥の目で、きみにぴったりの一冊をすぐに見つけてくれる。大事そうに抱えている古い絵本は、店長のいちばんのお気に入り。" },
+  { key: "E", name: "？？？",         icon: "🎆", chara: null, desc: null },
 ];
 
 /* コンプリート時の記念画像。
    ・お好きな画像URLに差し替えられます（例: "reward.png"）。
    ・下は画像が無くても表示できるように埋め込んだダミー画像です。 */
 const REWARD_IMAGE = "data:image/svg+xml;utf8," + encodeURIComponent(`
-<svg xmlns='http://www.w3.org/2000/svg' width='400' height='260'>
+<svg xmlns='http://www.w3.org/2000/svg' width='400' height='280'>
   <defs>
     <linearGradient id='g' x1='0' y1='0' x2='0' y2='1'>
-      <stop offset='0' stop-color='%23ffd97a'/><stop offset='1' stop-color='%23e8933d'/>
+      <stop offset='0' stop-color='%23273464'/><stop offset='1' stop-color='%23141c38'/>
     </linearGradient>
+    <radialGradient id='moon' cx='50%' cy='50%' r='50%'>
+      <stop offset='0' stop-color='%23fdf3d0' stop-opacity='0.9'/>
+      <stop offset='1' stop-color='%23fdf3d0' stop-opacity='0'/>
+    </radialGradient>
   </defs>
-  <rect width='400' height='260' rx='18' fill='url(%23g)'/>
-  <text x='200' y='70' font-size='54' text-anchor='middle'>🏮🎆🏮</text>
-  <text x='200' y='140' font-size='30' font-family='sans-serif' font-weight='bold' fill='%23a3341f' text-anchor='middle'>藤塚祭り</text>
-  <text x='200' y='178' font-size='20' font-family='sans-serif' font-weight='bold' fill='%233a2a20' text-anchor='middle'>スタンプラリー制覇！</text>
-  <text x='200' y='220' font-size='15' font-family='sans-serif' fill='%233a2a20' text-anchor='middle'>ご参加ありがとうございました</text>
+  <rect width='400' height='280' rx='18' fill='url(%23g)'/>
+  <circle cx='330' cy='60' r='46' fill='url(%23moon)'/>
+  <circle cx='330' cy='60' r='24' fill='%23fdf3d0'/>
+  <g fill='%23fff6da'>
+    <circle cx='60' cy='50' r='2.5'/><circle cx='120' cy='90' r='2'/><circle cx='200' cy='45' r='2.2'/>
+    <circle cx='90' cy='140' r='1.8'/><circle cx='250' cy='110' r='2'/>
+  </g>
+  <text x='200' y='90' font-size='46' text-anchor='middle'>🏮🎆🏮</text>
+  <text x='200' y='158' font-size='23' font-family='sans-serif' font-weight='bold' fill='%23f0b74e' text-anchor='middle'>大縁日祭 スタンプラリー</text>
+  <text x='200' y='196' font-size='26' font-family='sans-serif' font-weight='bold' fill='%23ffffff' text-anchor='middle'>制覇おめでとう！</text>
+  <text x='200' y='236' font-size='15' font-family='sans-serif' fill='%23b9c3e0' text-anchor='middle'>ご参加ありがとうございました</text>
+  <text x='200' y='260' font-size='13' font-family='sans-serif' fill='%23b9c3e0' text-anchor='middle'>藤塚北の町商店会</text>
 </svg>`);
 
 /* キャラクター画像（SVGデータ）。ビルド時に自動で埋め込まれます */
@@ -312,7 +367,9 @@ function render(){
       '<div class="icon">' + iconInner + '</div>' +
       '<div class="name">' + s.name + '</div>' +
       '<div class="status ' + (done ? "got" : "yet") + '">' +
-        (done ? "取得済み ✓" : "未取得") + '</div>';
+        (done ? "取得済み ✓" : "未取得") + '</div>' +
+      (done && s.desc ? '<div class="tap-hint">タップでしょうかい ▶</div>' : '');
+    card.addEventListener("click", () => showSpotDetail(s, done));
     grid.appendChild(card);
   });
 
@@ -336,11 +393,36 @@ function render(){
   }
 }
 
+// --- カードをタップしたときのキャラ紹介 ---
+function showSpotDetail(s, done){
+  if(done){
+    const src = charSrc(s.key);
+    showModal({
+      icon: s.icon,
+      iconHTML: src ? '<img src="' + src + '" alt="">' : null,
+      title: s.chara || s.name,
+      text: s.desc || (s.name + " のスタンプを取得済みです。"),
+      sub: "スポット：" + s.name,
+      confetti: "📖 ✨ 📖",
+      longText: true
+    });
+  }else{
+    showModal({
+      icon: "❔",
+      title: "まだ会えていないよ",
+      text: (s.key === "E" ? "このスポットはおたのしみ！" : s.name + " に行ってQRコードを探してみよう！"),
+      sub: "スタンプを取ると、キャラクターのしょうかいが見られるよ。",
+      confetti: "🔍 ❓ 🔍"
+    });
+  }
+}
+
 // --- ポップアップ ---
-function showModal({icon, iconHTML, title, text, sub, confetti}){
+function showModal({icon, iconHTML, title, text, sub, confetti, longText}){
   const iconEl = document.getElementById("m-icon");
   if(iconHTML){ iconEl.innerHTML = iconHTML; }
   else{ iconEl.textContent = icon; }
+  document.getElementById("m-text").classList.toggle("desc-text", !!longText);
   document.getElementById("m-title").textContent = title;
   document.getElementById("m-text").textContent = text;
   document.getElementById("m-sub").textContent = sub || "";
