@@ -119,6 +119,18 @@
   .complete-banner h2{ color:var(--main-dark); font-size:1.25rem; margin-bottom:6px; }
   .complete-banner p{ font-size:.9rem; color:var(--ink); margin-bottom:12px; }
   .save-hint{ font-size:.78rem; color:var(--muted); margin-top:10px; }
+  /* 抽選フォームへの誘導・抽選会の案内 */
+  .form-guide{
+    background:#fff0e8; border:2px solid var(--main); border-radius:10px;
+    padding:9px 12px; font-size:.85rem; font-weight:700; color:var(--main-dark);
+    line-height:1.9; margin-bottom:12px;
+  }
+  .lottery-info{
+    background:#fff6e0; border:2px dashed var(--accent); border-radius:10px;
+    padding:10px 12px; font-size:.82rem; color:#6b4a10; font-weight:700;
+    line-height:2.0; margin-bottom:12px; text-align:left;
+  }
+  .lottery-info b{ color:var(--main-dark); font-size:1.05rem; }
   /* りんちゃんの紹介 */
   .rin-intro{
     margin-top:14px; background:#f2f9ec; border:2px solid #7cb84e;
@@ -138,10 +150,27 @@
   .rc-stars{ color:#f5d98a; letter-spacing:8px; font-size:.8rem; }
   .rc-head{ color:var(--accent); font-weight:800; font-size:1.02rem; margin-top:4px; line-height:1.3; }
   .rc-fur{ font-size:.58rem; font-weight:400; opacity:.85; }
-  .rc-center{ margin:10px 0 2px; }
-  .rc-center img{ width:44%; max-width:200px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
-  .rc-cast{ display:flex; align-items:flex-end; justify-content:center; margin:4px 0 6px; }
-  .rc-cast img{ width:18%; margin:0 -1%; }
+  /* りんちゃんを囲んで集合写真のように */
+  .rc-center{ margin:12px 0 0; position:relative; }
+  .rc-center::before{
+    content:""; position:absolute; left:50%; top:42%;
+    width:76%; height:92%; transform:translate(-50%,-50%);
+    background:radial-gradient(circle, rgba(255,215,122,.38), transparent 68%);
+    border-radius:50%;
+  }
+  .rc-center img{ width:42%; max-width:190px; position:relative; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
+  .rc-love{ position:absolute; font-size:1.05rem; }
+  .rc-love-l1{ left:16%; top:22%; color:#ff9db0; }
+  .rc-love-l2{ left:24%; top:56%; color:#f5d98a; font-size:.85rem; }
+  .rc-love-r1{ right:16%; top:26%; color:#f5d98a; }
+  .rc-love-r2{ right:23%; top:58%; color:#ff9db0; font-size:.85rem; }
+  .rc-cast{ display:flex; align-items:flex-end; justify-content:center; margin:-30px 0 8px; position:relative; z-index:2; }
+  .rc-cast img{ width:19%; margin:0 -1.5%; filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
+  .rc-cast img:nth-child(1){ transform:rotate(-8deg) translateY(-8px); }
+  .rc-cast img:nth-child(2){ transform:rotate(-4deg) translateY(2px); }
+  .rc-cast img:nth-child(3){ transform:translateY(8px); z-index:3; position:relative; }
+  .rc-cast img:nth-child(4){ transform:rotate(4deg) translateY(2px); }
+  .rc-cast img:nth-child(5){ transform:rotate(8deg) translateY(-8px); }
   /* りんちゃん画像が未設定のときはふじのかみを大きく表示（保険） */
   .rc-cast img.rc-big{ width:34%; z-index:2; position:relative; }
   .rc-msg{ color:#fff; font-weight:800; font-size:1.15rem; line-height:1.3; }
@@ -315,12 +344,17 @@
         <div class="confetti">🎉 ✨ 🎉</div>
         <h2>コンプリート おめでとう！</h2>
         <p>ぜんぶのスタンプを<ruby>集<rt>あつ</rt></ruby>めました！<br>この<ruby>画面<rt>がめん</rt></ruby>を<ruby>係<rt>かかり</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>に<ruby>見<rt>み</rt></ruby>せてね。</p>
+        <p class="form-guide">📝 ページ<ruby>下部<rt>かぶ</rt></ruby>にお<ruby>祭<rt>まつ</rt></ruby>りの<ruby>抽選<rt>ちゅうせん</rt></ruby>に<ruby>参加<rt>さんか</rt></ruby>できるフォームがあります。ぜひご<ruby>確認<rt>かくにん</rt></ruby>ください。</p>
 
         <!-- りんちゃん＋5キャラ集合の記念カード -->
         <div class="reward-card" id="reward-card">
           <div class="rc-stars">✦ ✧ ✦ ✧ ✦</div>
           <div class="rc-head"><span class="rc-fur">だいえんにちさい</span><br>大縁日祭 スタンプラリー</div>
-          <div class="rc-center" id="rc-center"><img id="rc-R" alt="りんちゃん"></div>
+          <div class="rc-center" id="rc-center">
+            <span class="rc-love rc-love-l1">♡</span><span class="rc-love rc-love-l2">✦</span>
+            <img id="rc-R" alt="りんちゃん">
+            <span class="rc-love rc-love-r1">✦</span><span class="rc-love rc-love-r2">♡</span>
+          </div>
           <div class="rc-cast">
             <img id="rc-B" alt="おとと">
             <img id="rc-C" alt="カツオジさん">
@@ -328,7 +362,7 @@
             <img id="rc-D" alt="フクロウ店長">
             <img id="rc-E" alt="ボンド店長">
           </div>
-          <div class="rc-msg"><span class="rc-fur">せいは</span><br>制覇 おめでとう！</div>
+          <div class="rc-msg">コンプリート おめでとう！</div>
           <div class="rc-org">藤塚北の町商店会</div>
         </div>
 
@@ -343,7 +377,8 @@
 
         <!-- プレゼント記入フォーム -->
         <div class="entry-box" id="entry-box">
-          <h3>🎁 <ruby>景品<rt>けいひん</rt></ruby>の<ruby>受<rt>う</rt></ruby>け<ruby>取<rt>と</rt></ruby>りに <ruby>記入<rt>きにゅう</rt></ruby>してね</h3>
+          <h3>🎁 お<ruby>祭<rt>まつ</rt></ruby>りのビックな<ruby>景品<rt>けいひん</rt></ruby>が<ruby>当<rt>あ</rt></ruby>たる<ruby>抽選会<rt>ちゅうせんかい</rt></ruby>に<ruby>参加<rt>さんか</rt></ruby>できます！<br><ruby>下記<rt>かき</rt></ruby>フォームよりご<ruby>参加<rt>さんか</rt></ruby>ください。</h3>
+          <div class="lottery-info">🎤 お<ruby>祭<rt>まつ</rt></ruby>りのビックな<ruby>景品<rt>けいひん</rt></ruby>が<ruby>当<rt>あ</rt></ruby>たる<ruby>抽選会<rt>ちゅうせんかい</rt></ruby>は <b>20:00〜</b>、<ruby>藤塚北<rt>ふじつかきた</rt></ruby>の<ruby>町<rt>まち</rt></ruby><ruby>商店会<rt>しょうてんかい</rt></ruby>「<ruby>大縁日<rt>だいえんにち</rt></ruby>LIVE<ruby>会場<rt>かいじょう</rt></ruby>」にて<ruby>現地<rt>げんち</rt></ruby>で<ruby>抽選<rt>ちゅうせん</rt></ruby><ruby>発表<rt>はっぴょう</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>います。ぜひご<ruby>参加<rt>さんか</rt></ruby>ください。</div>
           <label>おなまえ
             <input type="text" id="f-name" maxlength="30" placeholder="やまだ たろう">
           </label>
@@ -395,26 +430,31 @@ const SPOTS = [
     name:    '<ruby>藤塚<rt>ふじつか</rt></ruby><ruby>神社<rt>じんじゃ</rt></ruby>',
     nameGot: '<ruby>藤塚<rt>ふじつか</rt></ruby><ruby>神社<rt>じんじゃ</rt></ruby>',
     icon: "⛩️", chara: "ふじのかみ", featured: true,  /* ← 一番上に大きく表示 */
+    hint: '<ruby>夏<rt>なつ</rt></ruby>になると、かっこいい「<ruby>獅子舞<rt>ししまい</rt></ruby>」が<ruby>踊<rt>おど</rt></ruby>ったり、<ruby>綺麗<rt>きれい</rt></ruby>な<ruby>灯篭<rt>とうろう</rt></ruby>が<ruby>飾<rt>かざ</rt></ruby>られたりする<ruby>神社<rt>じんじゃ</rt></ruby>はどーこだ？<ruby>太鼓<rt>たいこ</rt></ruby>の「ドンドン！」っていう<ruby>音<rt>おと</rt></ruby>が<ruby>聞<rt>き</rt></ruby>こえてきそうな<ruby>場所<rt>ばしょ</rt></ruby>を<ruby>探<rt>さが</rt></ruby>してね！',
     desc: '<ruby>藤塚<rt>ふじつか</rt></ruby><ruby>神社<rt>じんじゃ</rt></ruby>にまつられている、<ruby>成長<rt>せいちょう</rt></ruby>の<ruby>神<rt>かみ</rt></ruby>さま「<ruby>稚産霊神<rt>わくむすびのかみ</rt></ruby>」の<ruby>子<rt>こ</rt></ruby>ども。<ruby>頭<rt>あたま</rt></ruby>の<ruby>双葉<rt>ふたば</rt></ruby>と<ruby>手<rt>て</rt></ruby>の<ruby>稲穂<rt>いなほ</rt></ruby>は、みんながすくすく<ruby>育<rt>そだ</rt></ruby>つおまじない。<ruby>藤色<rt>ふじいろ</rt></ruby>のかみの<ruby>毛<rt>け</rt></ruby>は、<ruby>町<rt>まち</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>の「<ruby>藤<rt>ふじ</rt></ruby>」の<ruby>花<rt>はな</rt></ruby>の<ruby>色<rt>いろ</rt></ruby>なんだよ。' },
   { key: "B",
     name:    'おせんべい<ruby>屋<rt>や</rt></ruby>さん',
     nameGot: '<ruby>象屋元蔵<rt>さきやもとぞう</rt></ruby>',
     icon: "🐘", chara: "おとと",
+    hint: '<ruby>本物<rt>ほんもの</rt></ruby>の<ruby>小<rt>ちい</rt></ruby>さなお<ruby>魚<rt>さかな</rt></ruby>やタコさんが「ペタン！」とくっついた、ふしぎなおせんべいを<ruby>作<rt>つく</rt></ruby>っているお<ruby>店<rt>みせ</rt></ruby>はどーこだ？<ruby>香<rt>こう</rt></ruby>ばしくて、いい<ruby>匂<rt>にお</rt></ruby>いがするかもしれないよ！',
     desc: '「<ruby>象屋元蔵<rt>さきやもとぞう</rt></ruby>」のおせんべいづくりの<ruby>大将<rt>たいしょう</rt></ruby>。<ruby>小魚<rt>こざかな</rt></ruby>の<ruby>形<rt>かたち</rt></ruby>が<ruby>浮<rt>う</rt></ruby>かび<ruby>上<rt>あ</rt></ruby>がった<ruby>名物<rt>めいぶつ</rt></ruby>「おととせんべい」が<ruby>自慢<rt>じまん</rt></ruby>の<ruby>一品<rt>いっぴん</rt></ruby>。いつも<ruby>腕組<rt>うでぐ</rt></ruby>みしてキリッとしているけど、ほんとうは<ruby>子<rt>こ</rt></ruby>どもが<ruby>大好<rt>だいす</rt></ruby>きな<ruby>優<rt>やさ</rt></ruby>しい<ruby>大将<rt>たいしょう</rt></ruby>なんだって。<br><br><a class="desc-link" href="https://www.ototosenbei.com/" target="_blank" rel="noopener"><ruby>象屋元蔵<rt>さきやもとぞう</rt></ruby>のホームページを<ruby>見<rt>み</rt></ruby>る →</a>' },
   { key: "C",
     name:    'お<ruby>家<rt>うち</rt></ruby>のレスキュー<ruby>隊<rt>たい</rt></ruby>',
     nameGot: 'まとば<ruby>産業<rt>さんぎょう</rt></ruby>',
     icon: "🔧", chara: 'マトバ<ruby>社長<rt>しゃちょう</rt></ruby>',
+    hint: '<ruby>田町<rt>たまち</rt></ruby><ruby>商店街<rt>しょうてんがい</rt></ruby>を<ruby>抜<rt>ぬ</rt></ruby>けたすぐ<ruby>近<rt>ちか</rt></ruby>く！たまじぃがよく<ruby>見<rt>み</rt></ruby>える<ruby>場所<rt>ばしょ</rt></ruby>で、みんなのおうちの「お<ruby>水<rt>みず</rt></ruby>」や「お<ruby>風呂<rt>ふろ</rt></ruby>」のトラブルを<ruby>直<rt>なお</rt></ruby>してくれる、レスキュー<ruby>隊<rt>たい</rt></ruby>の<ruby>基地<rt>きち</rt></ruby>はどこかな？',
     desc: '<b>お<ruby>家<rt>うち</rt></ruby>のレスキュー<ruby>隊<rt>たい</rt></ruby>！</b><br><ruby>昔<rt>むかし</rt></ruby>ながらの「まとば<ruby>産業<rt>さんぎょう</rt></ruby>」の<ruby>熱血<rt>ねっけつ</rt></ruby><ruby>職人<rt>しょくにん</rt></ruby>。<ruby>水回<rt>みずまわ</rt></ruby>りのトラブルから、<ruby>大掛<rt>おおが</rt></ruby>かりなリフォームまで、<ruby>何<rt>なん</rt></ruby>でも<ruby>任<rt>まか</rt></ruby>せて！お<ruby>家<rt>うち</rt></ruby>のSOSには、<ruby>熟練<rt>じゅくれん</rt></ruby>の<ruby>工具<rt>こうぐ</rt></ruby>を<ruby>手<rt>て</rt></ruby>に、すぐさま<ruby>駆<rt>か</rt></ruby>けつける、<ruby>藤塚町<rt>ふじつかちょう</rt></ruby>の<ruby>頼<rt>たの</rt></ruby>もしい<ruby>味方<rt>みかた</rt></ruby>。でも<ruby>実<rt>じつ</rt></ruby>は、<ruby>夜<rt>よる</rt></ruby>はギターを<ruby>掻<rt>か</rt></ruby>き<ruby>鳴<rt>な</rt></ruby>らす、<ruby>熱<rt>あつ</rt></ruby>いソウルを<ruby>持<rt>も</rt></ruby>つミュージシャンでもあるんだとか。かっこいいおじさん・マトバ<ruby>社長<rt>しゃちょう</rt></ruby>が、あなたのお<ruby>家<rt>うち</rt></ruby>を<ruby>劇的<rt>げきてき</rt></ruby>にチェンジ！<ruby>最高<rt>さいこう</rt></ruby>！<br><br><a class="desc-link" href="https://www.matobasangyou.jp/" target="_blank" rel="noopener">まとば<ruby>産業<rt>さんぎょう</rt></ruby>のホームページを<ruby>見<rt>み</rt></ruby>る →</a>' },
   { key: "D",
     name:    '<ruby>歯医者<rt>はいしゃ</rt></ruby>さん',
     nameGot: '<ruby>藤塚<rt>ふじつか</rt></ruby><ruby>歯科<rt>しか</rt></ruby>クリニック',
     icon: "🦷", chara: 'ダンディー<ruby>院長<rt>いんちょう</rt></ruby>',
+    hint: '<ruby>歯医者<rt>はいしゃ</rt></ruby>さんに<ruby>来<rt>こ</rt></ruby>られないおじいちゃん、おばあちゃんのお<ruby>家<rt>うち</rt></ruby>までビューンと<ruby>助<rt>たす</rt></ruby>けに<ruby>行<rt>い</rt></ruby>く<ruby>優<rt>やさ</rt></ruby>しい<ruby>先生<rt>せんせい</rt></ruby>だよ！お<ruby>口<rt>くち</rt></ruby>のバイキンを「エイッ！」とやっつける、<ruby>空手<rt>からて</rt></ruby>が<ruby>得意<rt>とくい</rt></ruby>な<ruby>先生<rt>せんせい</rt></ruby>を<ruby>探<rt>さが</rt></ruby>してみよう！',
     desc: '<b>お<ruby>口<rt>くち</rt></ruby>の<ruby>平和<rt>へいわ</rt></ruby>を<ruby>守<rt>まも</rt></ruby>る<ruby>武闘派<rt>ぶとうは</rt></ruby>！？</b><br><ruby>夜<rt>よる</rt></ruby>9<ruby>時<rt>じ</rt></ruby>まで<ruby>開<rt>あ</rt></ruby>いている<ruby>藤塚町<rt>ふじつかちょう</rt></ruby>の<ruby>頼<rt>たよ</rt></ruby>れる<ruby>歯医者<rt>はいしゃ</rt></ruby>さん！<ruby>白髪<rt>しらが</rt></ruby><ruby>交<rt>ま</rt></ruby>じりの<ruby>長髪<rt>ちょうはつ</rt></ruby>が<ruby>似合<rt>にあ</rt></ruby>うダンディーな<ruby>院長<rt>いんちょう</rt></ruby>は、なんと<ruby>空手<rt>からて</rt></ruby>と<ruby>釣<rt>つ</rt></ruby>りを<ruby>愛<rt>あい</rt></ruby>するアクティブ<ruby>派<rt>は</rt></ruby>。<ruby>気合<rt>きあ</rt></ruby>いの<ruby>入<rt>はい</rt></ruby>った<ruby>丁寧<rt>ていねい</rt></ruby>な<ruby>治療<rt>ちりょう</rt></ruby>で、<ruby>虫歯<rt>むしば</rt></ruby>の<ruby>悩<rt>なや</rt></ruby>みも<ruby>吹<rt>ふ</rt></ruby>き<ruby>飛<rt>と</rt></ruby>ばしてくれるんだとか。<ruby>押忍<rt>おす</rt></ruby>！<br><br><a class="desc-link" href="http://fujituka-dc.com/" target="_blank" rel="noopener"><ruby>藤塚<rt>ふじつか</rt></ruby><ruby>歯科<rt>しか</rt></ruby>クリニックのホームページを<ruby>見<rt>み</rt></ruby>る →</a>' },
   { key: "E",
     name:    '<ruby>美容師<rt>びようし</rt></ruby>さん',
     nameGot: '<ruby>男<rt>おとこ</rt></ruby>のBOND',
     icon: "🦁", chara: 'ボンド<ruby>店長<rt>てんちょう</rt></ruby>',
+    hint: '<ruby>男<rt>おとこ</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>が<ruby>入<rt>はい</rt></ruby>れる、<ruby>秘密<rt>ひみつ</rt></ruby>のかっこいいお<ruby>店<rt>みせ</rt></ruby>だよ！おヒゲを<ruby>綺麗<rt>きれい</rt></ruby>にしたり、<ruby>髪<rt>かみ</rt></ruby>の<ruby>毛<rt>け</rt></ruby>をチョキチョキ<ruby>切<rt>き</rt></ruby>ってくれる<ruby>魔法<rt>まほう</rt></ruby>のお<ruby>店<rt>みせ</rt></ruby>を<ruby>探<rt>さが</rt></ruby>してみよう！',
     desc: '「<ruby>男<rt>おとこ</rt></ruby>のBOND」のカリスマ<ruby>理容師<rt>りようし</rt></ruby>。ワックスでキメたタテガミがトレードマーク。<ruby>銀色<rt>ぎんいろ</rt></ruby>のハサミとクシで、みんなをカッコよく<ruby>変身<rt>へんしん</rt></ruby>させる、<ruby>藤塚<rt>ふじつか</rt></ruby>の<ruby>町<rt>まち</rt></ruby>いちばんのおしゃれ<ruby>番長<rt>ばんちょう</rt></ruby>だよ。<br><br><a class="desc-link" href="https://bond-hair.com/fujitsuka/" target="_blank" rel="noopener"><ruby>男<rt>おとこ</rt></ruby>のBONDのホームページを<ruby>見<rt>み</rt></ruby>る →</a>' },
 ];
 
@@ -530,7 +570,8 @@ function render(){
       '<div class="name">' + (done ? s.nameGot : s.name) + '</div>' +
       '<div class="status ' + (done ? "got" : "yet") + '">' +
         (done ? '<ruby>取得済<rt>しゅとくず</rt></ruby>み ✓' : '<ruby>未取得<rt>みしゅとく</rt></ruby>') + '</div>' +
-      (done && s.desc ? '<div class="tap-hint">タップでしょうかい ▶</div>' : '');
+      (done && s.desc ? '<div class="tap-hint">タップでしょうかい ▶</div>'
+        : (!done && s.hint ? '<div class="tap-hint">タップでヒント ▶</div>' : ''));
     card.addEventListener("click", () => showSpotDetail(s, done));
     grid.appendChild(card);
   });
@@ -645,9 +686,11 @@ function showSpotDetail(s, done){
     showModal({
       icon: "❔",
       title: 'まだ<ruby>会<rt>あ</rt></ruby>えていないよ',
-      text: (!s.chara ? "このスポットはおたのしみ！" : s.name + ' に<ruby>行<rt>い</rt></ruby>ってQRコードを<ruby>探<rt>さが</rt></ruby>してみよう！'),
-      sub: 'スタンプを<ruby>取<rt>と</rt></ruby>ると、キャラクターのしょうかいが<ruby>見<rt>み</rt></ruby>られるよ。',
-      confetti: "🔍 ❓ 🔍"
+      text: (s.hint ? '<b>🔍 ヒント</b><br>' + s.hint
+             : (!s.chara ? "このスポットはおたのしみ！" : s.name + ' に<ruby>行<rt>い</rt></ruby>ってQRコードを<ruby>探<rt>さが</rt></ruby>してみよう！')),
+      sub: 'ヒントをたよりに<ruby>探<rt>さが</rt></ruby>して、QRコードを<ruby>読<rt>よ</rt></ruby>み<ruby>取<rt>と</rt></ruby>ろう！',
+      confetti: "🔍 ❓ 🔍",
+      longText: true
     });
   }
 }
